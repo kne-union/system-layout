@@ -76,28 +76,51 @@ const PageFooter = ({ children, className, icon = <FooterOpenIcon /> }) => {
       host.style.removeProperty('--page-footer-height');
       return;
     }
+    // 勿在 ResizeObserver 回调里同步改被观察节点尺寸（关弹窗等布局抖动会触发 Chrome RO loop 通知）
+    let raf = 0;
+    let lastLeft = '';
+    let lastWidth = '';
+    let lastHeight = '';
     const apply = () => {
+      raf = 0;
       if (deviceIsMobile) {
         const hostRect = host.getBoundingClientRect();
-        if (boundaryReady && boundaryTarget) {
-          const boundRect = boundaryTarget.getBoundingClientRect();
-          el.style.left = `${hostRect.left - boundRect.left}px`;
-        } else {
-          el.style.left = `${hostRect.left}px`;
+        const left = boundaryReady && boundaryTarget ? `${hostRect.left - boundaryTarget.getBoundingClientRect().left}px` : `${hostRect.left}px`;
+        const width = `${hostRect.width}px`;
+        if (left !== lastLeft) {
+          lastLeft = left;
+          el.style.left = left;
         }
-        el.style.width = `${hostRect.width}px`;
+        if (width !== lastWidth) {
+          lastWidth = width;
+          el.style.width = width;
+        }
         el.style.right = 'auto';
       }
-      host.style.setProperty('--page-footer-height', `${el.getBoundingClientRect().height}px`);
+      const height = `${el.getBoundingClientRect().height}px`;
+      if (height !== lastHeight) {
+        lastHeight = height;
+        host.style.setProperty('--page-footer-height', height);
+      }
+    };
+    const schedule = () => {
+      if (raf) {
+        return;
+      }
+      raf = window.requestAnimationFrame(apply);
     };
     apply();
-    const observer = new ResizeObserver(apply);
+    const observer = new ResizeObserver(schedule);
     observer.observe(el);
     observer.observe(host);
-    window.addEventListener('resize', apply);
+    window.addEventListener('resize', schedule);
     return () => {
+      if (raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
       observer.disconnect();
-      window.removeEventListener('resize', apply);
+      window.removeEventListener('resize', schedule);
       host.style.removeProperty('--page-footer-height');
     };
   }, [host, merged, deviceIsMobile, toolbarMinimal, boundaryReady, boundaryTarget]);
