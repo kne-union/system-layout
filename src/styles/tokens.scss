@@ -43,6 +43,14 @@
     --sl-danger-1: #fff1f0;
     --sl-indicator: rgba(120, 120, 120, 0.22);
     --sl-btn-disabled-bg: rgba(17, 24, 39, 0.2);
+    // 次要按钮（default）：无描边，靠实面区分；比 glass-subtle 更实
+    --sl-btn-default-bg: rgba(255, 255, 255, 0.55);
+    --sl-btn-default-bg-hover: rgba(255, 255, 255, 0.72);
+    --sl-btn-default-bg-active: rgba(255, 255, 255, 0.42);
+    --sl-btn-default-shadow: 0 1px 2px 0 rgba(78, 96, 139, 0.08), 0 4px 12px -2px rgba(78, 96, 139, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
+    // 按下：轻内阴影，略凹即可
+    --sl-btn-pressed-shadow: inset 0 1px 3px 0 rgba(15, 23, 42, 0.1), inset 0 1px 1px 0 rgba(15, 23, 42, 0.06);
+    --sl-btn-pressed-shadow-primary: inset 0 1px 4px 0 rgba(15, 23, 42, 0.16), inset 0 1px 2px 0 rgba(15, 23, 42, 0.08);
 
     // 过渡
     --sl-transition-fast: 0.2s ease;
