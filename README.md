@@ -21,17 +21,32 @@ npm i --save @kne/system-layout
 - **布局组件（SystemLayout）**：提供灵活的页面布局，支持桌面端和移动端两种模式。桌面端包含可展开/收起的侧边菜单，移动端为侧滑抽屉菜单 + 底部工具栏。
 - **页面组件（Page）**：提供标题栏、返回按钮、操作按钮组、加载状态等功能，支持函数式子组件自定义渲染。移动端标题栏滚动时自动收缩为胶囊样式。
 - **菜单管理（Menu）**：支持分组、图标、自定义激活项、自定义点击回调，菜单项可配置是否在移动端工具栏中显示。
-- **用户信息（UserCard）**：在菜单头部展示用户信息，支持头像、姓名、邮箱、手机号、描述等字段。
+- **用户信息（UserCard）**：在菜单头部展示用户信息，支持头像、姓名、邮箱、手机号、描述等字段；`extra` 槽可外传语言切换等组件。
+- **子系统切换（ModuleSwitcher）**：侧栏模块下拉切换 UI 与样式；经 `menuHeader` + `MenuHeaderStack` 与 userCard 组合，业务只传数据与回调。
 - **AI 对话框**：桌面端支持小窗口和内嵌面板两种展示模式；移动端提供可拖动的悬浮入口按钮，点击后全屏展示对话框。
 - **响应式工具**：透传 `@kne/responsive-utils` 的响应式工具，支持断点检测、媒体查询、弹层容器等功能。
+- **卡片体系（Card / CARD_THEME）**：基于 `@kne/react-box`。本库注册玻璃系（glass/solid/tint/accent）与结构系（banner 横幅、panel 实心底、section 标题左侧主色竖条）；亦可直接使用 react-box 内置 ribbon/inset/halo/split。选用约定与扩展方式见 `doc/api.md`「Card / CARD_THEME」，视觉对照见示例「Card 卡片体系」。
 - **主题适配**：提供 `themeToken` 配置，将常用 Ant Design 组件背景色设为透明，适配半透明背景风格。
+
+#### 卡片选用速览
+
+| 场景 | 主题 |
+|------|------|
+| Layout 内默认内容块 | `CARD_THEME.glass` |
+| 欢迎 / 提示 | `CARD_THEME.tint` |
+| 统计指标 | `CARD_THEME.accent` |
+| 引导横幅（图标 + CTA） | `CARD_THEME.banner` |
+| 白底对照面板 | `CARD_THEME.panel` |
+| 分区块（左侧强调条 + 工具区） | `CARD_THEME.section` |
+| 光晕 / 色带 / 双栏等特殊外观 | `theme="halo"\|"ribbon"\|"inset"\|"split"` |
 
 #### 注意
 
 * 请不要忘记引用包的样式
+* 页面卡片请用本库 `Card` + `CARD_THEME`，勿在业务里自写玻璃背景与边框
 
 ```js
-import SystemLayout from '@kne/system-layout';
+import SystemLayout, { Card, CARD_THEME } from '@kne/system-layout';
 import '@kne/system-layout/dist/index.css';
 ```
 
@@ -53,13 +68,13 @@ import '@kne/system-layout/dist/index.css';
 #### 示例代码
 
 - 基础布局
-- 移动端基础布局示例，展示 SystemLayout 在 isMobile 模式下的菜单、工具栏、用户信息和页面内容；并演示 Layout 默认胶囊按钮、NO_CAPSULE_BTN_CLASS 取消胶囊圆角，菜单/工具栏徽标（数量、圆点、溢出数字），以及 Logo 默认 / 不显示 / 加载失败三种状态
+- 移动端基础布局示例：菜单、工具栏、用户信息；Logo 默认/不显示/失败/JSX；以及经 userInfo.extra 传入的语言切换、经 menuHeader + ModuleSwitcher 的子系统切换（样式在 system-layout，业务组件可外传）
 - _SystemLayout(@kne/current-lib_system-layout)[import * as _SystemLayout from "@kne/system-layout"],(@kne/current-lib_system-layout/dist/index.css),antd(antd)
 
 ```jsx
-const { default: SystemLayout, Page, BarChartIcon, NO_CAPSULE_BTN_CLASS, Card, CARD_THEME } = _SystemLayout;
-const { Flex, Row, Col, Statistic, Progress, Tag, Typography, Switch, Space, Button, Segmented, Slider } = antd;
-const { useState } = React;
+const { default: SystemLayout, Page, BarChartIcon, NO_CAPSULE_BTN_CLASS, Card, CARD_THEME, ModuleSwitcher, MenuHeaderStack } = _SystemLayout;
+const { Flex, Row, Col, Statistic, Progress, Tag, Typography, Switch, Space, Button, Segmented, Slider, Divider } = antd;
+const { useState, useMemo } = React;
 const { Text, Title } = Typography;
 
 const STATS = [
@@ -81,8 +96,74 @@ const ONBOARDING_STEPS = [
 const LOGO_OPTIONS = {
   default: undefined,
   empty: null,
-  broken: { src: 'https://example.invalid/logo.png' }
+  broken: { src: 'https://example.invalid/logo.png' },
+  jsx: <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f680.png" alt="logo" />
 };
+
+const MODULES = [
+  {
+    key: 'hiring',
+    label: '招聘入职',
+    description: 'Onboarding / Hiring Hub',
+    tone: 'indigo',
+    icon: <span style={{ fontSize: 14 }}>H</span>
+  },
+  {
+    key: 'people',
+    label: '组织人事',
+    description: 'People Management',
+    tone: 'teal',
+    icon: <span style={{ fontSize: 14 }}>P</span>
+  },
+  {
+    key: 'review',
+    label: '人才盘点',
+    description: 'Talent Review',
+    tone: 'amber',
+    icon: <span style={{ fontSize: 14 }}>R</span>
+  }
+];
+
+const MENU_BY_MODULE = {
+  hiring: [
+    { path: '/', label: 'Onboarding', toolbar: true, badge: 8, icon: ({ active }) => (active ? 'home' : 'home_line') },
+    { group: 'HIRING', path: '/hiring', label: 'Hiring Hub', toolbar: true, badge: true, icon: 'icon-assignment_ind' },
+    { group: 'HIRING', path: '/hiring/application', label: 'Application List', icon: 'icon-assignment' }
+  ],
+  people: [{ group: 'PEOPLE', path: '/people', label: 'Management', toolbar: true, badge: { count: 120, overflowCount: 99 }, icon: <BarChartIcon /> }],
+  review: [
+    { group: 'TALENT REVIEW', path: '/talent-review', label: 'Projects', icon: 'icon-manage_accounts' },
+    { group: 'TALENT REVIEW', path: '/talent-review/employee', label: 'Employee', toolbar: true, icon: 'icon-groups_2' },
+    { group: 'TALENT REVIEW', path: '/talent-review/ai-models', label: 'AI Models', icon: 'icon-network_intelligence' }
+  ]
+};
+
+const LOCALE_OPTIONS = [
+  { label: '中文', value: 'zh-CN' },
+  { label: 'EN', value: 'en-US' }
+];
+
+/**
+ * 演示用语言切换：业务侧可换成 components-admin:Account@Language 等外部组件，
+ * 通过 userInfo.extra 传入；槽位样式由 system-layout UserCard.user-extra 提供。
+ */
+const DemoLanguage = ({ locale, onChange }) => (
+  <div className="language">
+    <Space split={<Divider type="vertical" />} size={0}>
+      {LOCALE_OPTIONS.map(item => (
+        <Button
+          key={item.value}
+          type="text"
+          className={['btn-no-padding', 'language-item', locale === item.value ? 'is-active' : ''].filter(Boolean).join(' ')}
+          style={locale === item.value ? { color: 'var(--primary-color)', fontWeight: 600 } : undefined}
+          onClick={() => onChange(item.value)}
+        >
+          {item.label}
+        </Button>
+      ))}
+    </Space>
+  </div>
+);
 
 // 布局留白控制面板：悬浮于 Layout 之外（fixed），实时调节 padding 参数
 const PaddingControl = ({ value, onChange }) => (
@@ -100,8 +181,12 @@ const BaseExample = () => {
   const [toolbarMinimal, setToolbarMinimal] = useState(false);
   const [logoMode, setLogoMode] = useState('default');
   const [layoutPadding, setLayoutPadding] = useState(12);
+  const [activeModule, setActiveModule] = useState('hiring');
+  const [locale, setLocale] = useState('zh-CN');
   const doneCount = ONBOARDING_STEPS.filter(step => step.done).length;
   const percent = Math.round((doneCount / ONBOARDING_STEPS.length) * 100);
+  const menuItems = useMemo(() => MENU_BY_MODULE[activeModule] || MENU_BY_MODULE.hiring, [activeModule]);
+  const pageTitle = locale === 'en-US' ? 'Onboarding' : '入职工作台';
 
   return (
     <>
@@ -109,125 +194,129 @@ const BaseExample = () => {
       <SystemLayout
         padding={layoutPadding}
         logo={LOGO_OPTIONS[logoMode]}
-      toolbarMinimal={toolbarMinimal}
-      userInfo={{ name: 'Lucy L', email: 'lucy@company.com' }}
-      menu={{
-        base: '/SystemLayout',
-        items: [
-          { path: '/', label: 'Onboarding', toolbar: true, badge: 8, icon: ({ active }) => (active ? 'home' : 'home_line') },
-          { group: 'HIRING', path: '/hiring', label: 'Hiring Hub', toolbar: true, badge: true, icon: 'icon-assignment_ind' },
-          { group: 'HIRING', path: '/hiring/application', label: 'Application List', icon: 'icon-assignment' },
-          { group: 'PEOPLE', path: '/people', label: 'Management', toolbar: true, badge: { count: 120, overflowCount: 99 }, icon: <BarChartIcon /> },
-          { group: 'TALENT REVIEW', path: '/talent-review', label: 'Projects', icon: 'icon-manage_accounts' },
-          { group: 'TALENT REVIEW', path: '/talent-review/employee', label: 'Employee', toolbar: true, icon: 'icon-groups_2' },
-          { group: 'TALENT REVIEW', path: '/talent-review/ai-models', label: 'AI Models', icon: 'icon-network_intelligence' }
-        ]
-      }}
-    >
-      <Page
-        title="Onboarding"
-        buttonProps={{
-          showLength: 1,
-          list: [
-            { type: 'primary', children: 'New' },
-            { children: 'Options' }
-          ]
+        toolbarMinimal={toolbarMinimal}
+        userInfo={{
+          name: 'Lucy L',
+          email: 'lucy@company.com',
+          extra: <DemoLanguage locale={locale} onChange={setLocale} />
+        }}
+        menuHeader={({ menuOpen, userCard }) => (
+          <MenuHeaderStack menuOpen={menuOpen}>
+            {userCard}
+            <ModuleSwitcher
+              menuOpen={menuOpen}
+              modules={MODULES}
+              activeKey={activeModule}
+              onChange={setActiveModule}
+              currentHint={locale === 'en-US' ? 'Current' : '当前模块'}
+              switchCaption={locale === 'en-US' ? 'Switch module' : '切换子系统'}
+            />
+          </MenuHeaderStack>
+        )}
+        menu={{
+          base: '/SystemLayout',
+          items: menuItems
         }}
       >
-        <Flex vertical gap={16}>
-          <Card theme={CARD_THEME.tint}>
-            <Flex justify="space-between" align="center" wrap="wrap" gap={16}>
-              <Flex vertical gap={4}>
-                <Title level={4} style={{ margin: 0 }}>
-                  下午好，Lucy 👋
-                </Title>
-                <Text type="secondary">欢迎回到工作台，今天有 8 项待办事项等待处理。</Text>
-              </Flex>
-              <Space wrap>
-                <Text type="secondary">Logo</Text>
-                <Segmented
-                  size="small"
-                  value={logoMode}
-                  onChange={setLogoMode}
-                  options={[
-                    { label: '默认', value: 'default' },
-                    { label: '不显示', value: 'empty' },
-                    { label: '加载失败', value: 'broken' }
-                  ]}
-                />
-                <Text type="secondary">极简工具栏</Text>
-                <Switch checked={toolbarMinimal} onChange={setToolbarMinimal} />
-                <Tag color="processing" style={{ fontSize: 13, padding: '4px 12px' }}>
-                  入职进度 {percent}%
-                </Tag>
-              </Space>
-            </Flex>
-          </Card>
-
-          <Card theme={CARD_THEME.glass} title="按钮圆角">
-            <Flex vertical gap={12}>
-              <Flex vertical gap={8}>
-                <Text type="secondary">Layout 内默认胶囊按钮</Text>
+        <Page
+          title={pageTitle}
+          buttonProps={{
+            showLength: 1,
+            list: [
+              { type: 'primary', children: 'New' },
+              { children: 'Options' }
+            ]
+          }}
+        >
+          <Flex vertical gap={16}>
+            <Card theme={CARD_THEME.tint}>
+              <Flex justify="space-between" align="center" wrap="wrap" gap={16}>
+                <Flex vertical gap={4}>
+                  <Title level={4} style={{ margin: 0 }}>
+                    {locale === 'en-US' ? 'Good afternoon, Lucy' : '下午好，Lucy'}
+                  </Title>
+                  <Text type="secondary">
+                    {locale === 'en-US'
+                      ? &#96;Locale ${locale} · module ${activeModule}. Language via userInfo.extra; module switch via menuHeader.&#96;
+                      : &#96;当前语言 ${locale} · 子系统 ${activeModule}。语言组件经 userInfo.extra 传入，子系统切换经 menuHeader + ModuleSwitcher。&#96;}
+                  </Text>
+                </Flex>
                 <Space wrap>
-                  <Button type="primary">Primary</Button>
-                  <Button>Default</Button>
-                  <Button danger>Danger</Button>
+                  <Text type="secondary">Logo</Text>
+                  <Segmented
+                    size="small"
+                    value={logoMode}
+                    onChange={setLogoMode}
+                    options={[
+                      { label: '默认', value: 'default' },
+                      { label: '不显示', value: 'empty' },
+                      { label: '加载失败', value: 'broken' },
+                      { label: 'JSX', value: 'jsx' }
+                    ]}
+                  />
+                  <Text type="secondary">极简工具栏</Text>
+                  <Switch checked={toolbarMinimal} onChange={setToolbarMinimal} />
+                  <Tag color="processing" style={{ fontSize: 13, padding: '4px 12px' }}>
+                    入职进度 {percent}%
+                  </Tag>
                 </Space>
               </Flex>
-              <Flex vertical gap={8}>
-                <Text type="secondary">
-                  使用 <code>NO_CAPSULE_BTN_CLASS</code> 取消胶囊圆角
-                </Text>
-                <div className={NO_CAPSULE_BTN_CLASS}>
+            </Card>
+
+            <Card theme={CARD_THEME.glass} title="按钮圆角">
+              <Flex vertical gap={12}>
+                <Flex vertical gap={8}>
+                  <Text type="secondary">Layout 内默认胶囊按钮</Text>
                   <Space wrap>
                     <Button type="primary">Primary</Button>
                     <Button>Default</Button>
                     <Button danger>Danger</Button>
                   </Space>
-                </div>
+                </Flex>
+                <Flex vertical gap={8}>
+                  <Text type="secondary">
+                    使用 <code>NO_CAPSULE_BTN_CLASS</code> 取消胶囊圆角
+                  </Text>
+                  <div className={NO_CAPSULE_BTN_CLASS}>
+                    <Space wrap>
+                      <Button type="primary">Primary</Button>
+                      <Button>Default</Button>
+                      <Button danger>Danger</Button>
+                    </Space>
+                  </div>
+                </Flex>
               </Flex>
-            </Flex>
-          </Card>
+            </Card>
 
-          <Row gutter={[12, 12]}>
-            {STATS.map(stat => (
-              <Col xs={12} md={6} key={stat.title}>
-                <Card theme={CARD_THEME.accent} color={stat.color} padding={16}>
-                  <Statistic
-                    title={stat.title}
-                    value={stat.value}
-                    suffix={stat.suffix}
-                    valueStyle={{ color: stat.color, fontSize: 24 }}
-                  />
-                </Card>
-              </Col>
-            ))}
-          </Row>
+            <Row gutter={[12, 12]}>
+              {STATS.map(stat => (
+                <Col xs={12} md={6} key={stat.title}>
+                  <Card theme={CARD_THEME.accent} color={stat.color} padding={16}>
+                    <Statistic title={stat.title} value={stat.value} suffix={stat.suffix} valueStyle={{ color: stat.color, fontSize: 24 }} />
+                  </Card>
+                </Col>
+              ))}
+            </Row>
 
-          <Card
-            theme={CARD_THEME.glass}
-            subtitle="新人入职 · Lucy"
-            title="入职清单"
-            extra={&#96;已完成 ${doneCount}/${ONBOARDING_STEPS.length}&#96;}
-          >
-            <Progress percent={percent} showInfo={false} size="small" strokeColor="var(--sl-primary)" />
-            {ONBOARDING_STEPS.map((step, index) => (
-              <Card
-                key={step.title}
-                theme={CARD_THEME.glass}
-                color={step.done ? DONE_COLOR : undefined}
-                hover={false}
-                padding="12px 16px"
-                prefix={step.done ? '✓' : index + 1}
-                title={step.title}
-                description={step.desc}
-                extra={step.done ? &#96;${step.date} 完成&#96; : &#96;${step.date} 截止&#96;}
-              />
-            ))}
-          </Card>
-        </Flex>
-      </Page>
-    </SystemLayout>
+            <Card theme={CARD_THEME.glass} subtitle="新人入职 · Lucy" title="入职清单" extra={&#96;已完成 ${doneCount}/${ONBOARDING_STEPS.length}&#96;}>
+              <Progress percent={percent} showInfo={false} size="small" strokeColor="var(--sl-primary)" />
+              {ONBOARDING_STEPS.map((step, index) => (
+                <Card
+                  key={step.title}
+                  theme={CARD_THEME.glass}
+                  color={step.done ? DONE_COLOR : undefined}
+                  hover={false}
+                  padding="12px 16px"
+                  prefix={step.done ? '✓' : index + 1}
+                  title={step.title}
+                  description={step.desc}
+                  extra={step.done ? &#96;${step.date} 完成&#96; : &#96;${step.date} 截止&#96;}
+                />
+              ))}
+            </Card>
+          </Flex>
+        </Page>
+      </SystemLayout>
     </>
   );
 };
@@ -1808,7 +1897,7 @@ const TenantDemoInner = createWithRemoteLoader({
             <SetGlobal globalKey="userInfo" value={{ tenantUserInfo, tenant }}>
               <Permissions request={['tenant']} type="error">
                 <SystemLayout
-                  logo={{ id: tenant?.logo, src: tenant?.logo }}
+                  logo={tenant?.logo || undefined}
                   userInfo={tenantUserInfo}
                   background="linear-gradient(180deg, #E8DCDF, #E1D1E3, #DED7EF, #D5E0F1)"
                   menu={{
@@ -1940,6 +2029,251 @@ render(<BaseExample />);
 
 ```
 
+- Card 卡片体系
+- 专门展示基于 @kne/react-box 的卡片系统：system-layout 的 CARD_THEME（glass/solid/tint/accent/banner/panel/section），以及 react-box 内置 ribbon/inset/halo/split；在 SystemLayout 渐变背景上对照质感与结构
+- _SystemLayout(@kne/current-lib_system-layout)[import * as _SystemLayout from "@kne/system-layout"],(@kne/current-lib_system-layout/dist/index.css),antd(antd),icons(@ant-design/icons)
+
+```jsx
+const { default: SystemLayout, Page, Card, CARD_THEME } = _SystemLayout;
+const { Flex, Typography, Space, Tag, Button, Row, Col, Statistic, Segmented, Empty } = antd;
+const { Text, Title, Paragraph } = Typography;
+const { RocketOutlined, CheckCircleOutlined, ThunderboltOutlined } = icons;
+const { useState } = React;
+
+const SYSTEM_THEMES = [
+  {
+    key: 'glass',
+    theme: CARD_THEME.glass,
+    title: 'glass',
+    desc: '默认内容卡：liquid glass，融入 SystemLayout 背景'
+  },
+  {
+    key: 'solid',
+    theme: CARD_THEME.solid,
+    title: 'solid',
+    desc: '更致密的玻璃，适合列表项 / 浮层'
+  },
+  {
+    key: 'tint',
+    theme: CARD_THEME.tint,
+    title: 'tint',
+    desc: '主色染色玻璃，欢迎区 / 提示区'
+  },
+  {
+    key: 'accent',
+    theme: CARD_THEME.accent,
+    title: 'accent',
+    desc: '顶部色带，统计 / 概览卡',
+    color: '#52c41a'
+  },
+  {
+    key: 'banner',
+    theme: CARD_THEME.banner,
+    title: 'banner',
+    desc: '多色洗底横幅：prefix + 标题/描述 + 右侧 CTA'
+  },
+  {
+    key: 'panel',
+    theme: CARD_THEME.panel,
+    title: 'panel',
+    desc: '白底浅边轻阴影，实心信息面板'
+  },
+  {
+    key: 'section',
+    theme: CARD_THEME.section,
+    title: 'section',
+    desc: '分区卡：白底无阴影 + 标题左侧主色竖条'
+  }
+];
+
+const BUILTIN_THEMES = [
+  { key: 'ribbon', theme: 'ribbon', title: 'ribbon', desc: 'react-box 内置：顶栏色带 + 嵌套条目' },
+  { key: 'inset', theme: 'inset', title: 'inset', desc: 'react-box 内置：白底容器 + 浅色内嵌条目' },
+  { key: 'halo', theme: 'halo', title: 'halo', desc: 'react-box 内置：光晕底 + 圆环媒体区' },
+  { key: 'split', theme: 'split', title: 'split', desc: 'react-box 内置：渐变底 + 双栏子卡结构' }
+];
+
+const SampleItems = () => (
+  <>
+    <Card title="条目 A" description="嵌套条目示例" extra="高" hover={false} />
+    <Card title="条目 B" description="用于 ribbon / inset 等主题" extra="中" hover={false} />
+  </>
+);
+
+const SectionDemoExtra = ({ view, onViewChange }) => (
+  <Space wrap size={8}>
+    <Tag color="processing">全部 0</Tag>
+    <Tag color="success">新兴 0</Tag>
+    <Tag color="warning">增强 0</Tag>
+    <Tag>稳定 0</Tag>
+    <Tag color="purple">下降 0</Tag>
+    <Segmented size="small" value={view} onChange={onViewChange} options={[{ label: '列表', value: 'list' }, { label: '分栏', value: 'cols' }]} />
+  </Space>
+);
+
+const CardSystemExample = () => {
+  const [sectionView, setSectionView] = useState('list');
+  return (
+  <SystemLayout
+    background="linear-gradient(180deg, #E8DCDF, #E1D1E3, #DED7EF, #D5E0F1)"
+    userInfo={{ name: 'Demo', email: 'card@system-layout' }}
+    menu={{
+      base: '/SystemLayout',
+      items: [{ path: '/', label: 'Card 体系', toolbar: true, icon: 'home' }]
+    }}
+  >
+    <Page title="Card 卡片体系">
+      <Flex vertical gap={20}>
+        <Card theme={CARD_THEME.tint} hover={false}>
+          <Flex vertical gap={8}>
+            <Title level={4} style={{ margin: 0 }}>
+              基于 @kne/react-box 的卡片系统
+            </Title>
+            <Paragraph type="secondary" style={{ margin: 0 }}>
+              从 <Text code>@kne/system-layout</Text> 引入 <Text code>Card</Text> / <Text code>CARD_THEME</Text>
+              。玻璃系主题贴合 Layout 半透明背景；<Text code>banner</Text> / <Text code>panel</Text> / <Text code>section</Text> 为通用结构主题；
+              <Text code>ribbon</Text> / <Text code>inset</Text> / <Text code>halo</Text> / <Text code>split</Text> 为 react-box 内置外观，可直接
+              <Text code>theme=&quot;…&quot;</Text> 使用。
+            </Paragraph>
+            <Space wrap>
+              {Object.entries(CARD_THEME).map(([name, value]) => (
+                <Tag key={name} color="processing">
+                  {name} → {value}
+                </Tag>
+              ))}
+            </Space>
+          </Flex>
+        </Card>
+
+        <Title level={5} style={{ margin: 0 }}>
+          system-layout 注册主题（CARD_THEME）
+        </Title>
+        <Row gutter={[12, 12]}>
+          {SYSTEM_THEMES.filter(item => item.key !== 'banner' && item.key !== 'panel' && item.key !== 'section').map(item => (
+            <Col xs={24} md={12} key={item.key}>
+              <Card theme={item.theme} color={item.color} title={item.title} description={item.desc} hover={item.key !== 'tint'}>
+                <Text type="secondary">theme={'{'}CARD_THEME.{item.key}{'}'}</Text>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+
+        <Card
+          theme={CARD_THEME.banner}
+          prefix={
+            <span
+              style={{
+                display: 'inline-flex',
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'linear-gradient(135deg, #818cf8, #4f46e5)',
+                color: '#fff'
+              }}
+            >
+              <RocketOutlined />
+            </span>
+          }
+          title="岗位洞察横幅（banner）"
+          description="带 prefix 时仍保持渐变底；右侧 extra 相对标题+描述垂直居中"
+          extra={
+            <Button type="link" style={{ padding: 0, fontWeight: 700 }}>
+              查看详情
+            </Button>
+          }
+        />
+
+        <Row gutter={[12, 12]}>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.panel} title="panel · 优先级缺口" extra={<Tag>3</Tag>}>
+              <Flex vertical gap={8}>
+                <Text>白底浅边轻阴影，适合对照表、缺口列表等需要稳定对比的信息块。</Text>
+                <Space>
+                  <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                  <Text>theme={'{'}CARD_THEME.panel{'}'}</Text>
+                </Space>
+              </Flex>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.accent} color="#1677ff" title="accent · 指标" padding={16}>
+              <Statistic title="本周完成" value={128} suffix="项" valueStyle={{ color: '#1677ff' }} />
+            </Card>
+          </Col>
+        </Row>
+
+        <Card
+          theme={CARD_THEME.section}
+          title="任务"
+          extra={<SectionDemoExtra view={sectionView} onViewChange={setSectionView} />}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 220,
+              padding: '32px 16px',
+              border: '1px dashed #e2e8f0',
+              borderRadius: 12,
+              background: '#f8fafc'
+            }}
+          >
+            <Empty description={sectionView === 'list' ? '暂无任务（列表）' : '暂无任务（分栏）'} />
+          </div>
+        </Card>
+
+        <Title level={5} style={{ margin: '8px 0 0' }}>
+          react-box 内置主题（字符串 theme）
+        </Title>
+        <Row gutter={[12, 12]}>
+          {BUILTIN_THEMES.map(item => (
+            <Col xs={24} md={12} key={item.key}>
+              <Card
+                theme={item.theme}
+                title={item.title}
+                description={item.desc}
+                prefix={item.key === 'halo' ? <ThunderboltOutlined style={{ fontSize: 28 }} /> : undefined}
+                footer={
+                  item.key === 'halo' ? (
+                    <Space size={24}>
+                      <Flex vertical>
+                        <Text type="secondary">就绪</Text>
+                        <Text strong>72%</Text>
+                      </Flex>
+                      <Flex vertical>
+                        <Text type="secondary">缺口</Text>
+                        <Text strong>5</Text>
+                      </Flex>
+                      <Flex vertical>
+                        <Text type="secondary">更新</Text>
+                        <Text strong>今天</Text>
+                      </Flex>
+                    </Space>
+                  ) : undefined
+                }
+              >
+                {item.key === 'ribbon' || item.key === 'inset' || item.key === 'split' ? (
+                  <SampleItems />
+                ) : (
+                  <Text type="secondary">theme=&quot;{item.theme}&quot;</Text>
+                )}
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Flex>
+    </Page>
+  </SystemLayout>
+  );
+};
+
+render(<CardSystemExample />);
+
+```
+
 - 图标字体
 - 项目内置的图标字体列表
 - _fontList(./src/icons/fonts),(./src/icons/index),_modulesDev(@kne/modules-dev/dist/create-entry)
@@ -1971,8 +2305,8 @@ render(<BaseExample />);
 | `background` | `string` | `linear-gradient(0deg, #BBCFE7 0%, #BBCFE7 100%), #FFFFFF` | 布局背景样式 |
 | `menuMaxWidth` | `string` | `254px` | 菜单展开时的最大宽度（桌面端） |
 | `menuMinWidth` | `string` | `84px` | 菜单收起时的最小宽度（桌面端） |
-| `logo` | `object` \| `null` \| `false` | 默认 Logo | Logo 配置，props 传递给 `@kne/react-file` 的 Image 组件。不传时显示默认 Logo；传 `null`、`false` 或不含 `src` / `id` 的对象时不显示 Logo，只保留展开收起按钮。图片加载中和加载失败的占位图都限制在 24px 高 |
-| `menuHeader` | `ReactNode` \| `function` | 默认 UserCard | 菜单头部内容，函数形式接收 `{ menuOpen, userCard }` 参数 |
+| `logo` | `ReactNode` \| `string` \| `object` \| `null` \| `false` | 默认 Logo | Logo 节点。推荐直接传 JSX（如 `<img src={…} />` 或业务 Image）。不传时显示默认 Logo；传 `null` / `false` 不显示。兼容 `string` URL 与旧对象 `{ src }`（不再支持按文件 `id` 解析） |
+| `menuHeader` | `ReactNode` \| `function` | 默认 UserCard | 菜单头部内容，函数形式接收 `{ menuOpen, userCard }` 参数。可与 `ModuleSwitcher` / `MenuHeaderStack` 组合实现子系统切换（参考 talent-saas TenantAdmin） |
 | `userInfo` | `object` | - | 用户信息，详见 userInfo 配置 |
 | `aiDialog` | `object` | `null` | AI 对话框配置，包含 `title` 和 `content` 字段 |
 | `openScrollbar` | `boolean` | - | 是否开启自定义滚动条（SimpleBar），默认桌面端开启、移动端关闭 |
@@ -1998,10 +2332,10 @@ render(<BaseExample />);
 |------|------|------|
 | `name` | `string` | 用户名 |
 | `email` | `string` | 邮箱 |
-| `avatar` | `string` | 头像 URL |
+| `avatar` | `ReactNode` \| `string` | 头像。推荐传 JSX；传 `string` 时用 antd Avatar 的 `src` |
 | `phone` | `string` | 手机号 |
 | `description` | `string` | 描述信息 |
-| `extra` | `ReactNode` | 额外展示内容 |
+| `extra` | `ReactNode` | 额外展示内容（展开态显示在用户信息下方）。常用于传入外部语言切换组件（如 `components-admin:Account@Language`）；槽位样式由 UserCard `user-extra` 提供 |
 
 ##### aiDialog 配置
 
@@ -2156,8 +2490,55 @@ const { setToolbarShow, setNavbarShow, setMenuOpen, deviceIsMobile, logo, userAv
 | `deviceIsMobile` | `boolean` | 当前是否为移动端模式 |
 | `toolbarShow` | `boolean` | 移动端底部工具栏当前是否显示 |
 | `toolbarMinimal` | `boolean` | 移动端工具栏是否为收起后的窄高度 |
-| `logo` | `object` \| `null` | Logo 配置对象，不显示 Logo 时为 `null` |
-| `userAvatar` | `string` | 用户头像 URL |
+| `logo` | `ReactNode` \| `null` | 已解析的 Logo 节点，不显示时为 `null` |
+| `userAvatar` | `ReactNode` \| `string` | 用户头像（与 `userInfo.avatar` 一致） |
+
+---
+
+#### ModuleSwitcher / MenuHeaderStack
+
+侧栏子系统切换 UI（样式在本包内）。业务只传模块列表与 `onChange`；语言切换等仍由外部组件经 `userInfo.extra` 传入。
+
+```js
+import SystemLayout, { ModuleSwitcher, MenuHeaderStack } from '@kne/system-layout';
+
+<SystemLayout
+  userInfo={{
+    name: 'Lucy',
+    extra: <Language colorful={false} /> // 外部组件
+  }}
+  menuHeader={({ menuOpen, userCard }) => (
+    <MenuHeaderStack menuOpen={menuOpen}>
+      {userCard}
+      <ModuleSwitcher
+        menuOpen={menuOpen}
+        modules={[
+          { key: 'hiring', label: '招聘入职', description: '…', tone: 'indigo', icon: <Icon /> },
+          { key: 'people', label: '组织人事', tone: 'teal', icon: <Icon /> }
+        ]}
+        activeKey={activeModule}
+        onChange={setActiveModule}
+        currentHint="当前模块"
+        switchCaption="切换子系统"
+      />
+    </MenuHeaderStack>
+  )}
+  menu={{ base, items }}
+/>
+```
+
+##### ModuleSwitcher 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `modules` | `array` | `[]` | `{ key, label, description?, icon?, tone?: 'indigo'\|'teal'\|'amber', disabled? }` |
+| `activeKey` | `string` | - | 当前模块 key |
+| `onChange` | `(key) => void` | - | 切换回调 |
+| `menuOpen` | `boolean` | `true` | 与侧栏展开态同步 |
+| `currentHint` | `string` | - | 触发器上方小字提示 |
+| `switchCaption` | `string` | - | 下拉面板标题 |
+
+`MenuHeaderStack`：`menuOpen` + `children`，用于纵向堆叠 userCard 与 ModuleSwitcher。
 
 ---
 
@@ -2203,29 +2584,110 @@ import { themeToken } from '@kne/system-layout';
 
 ---
 
-#### Card / CARD_THEME
+#### Card / CARD_THEME（卡片体系）
 
-页面卡片使用 `@kne/react-box` 的 `Card`，本库在其上注册了一组贴合 SystemLayout 风格的主题。业务直接从本库引入 `Card`，通过 `theme` 选择主题，不要再自己写卡片背景、边框、阴影。
+页面内容卡统一走 `@kne/react-box` 的 `Card`。本库在包加载时向 react-box `preset` 注册一套贴合 SystemLayout 的主题，并通过 `CARD_THEME` 导出主题名常量。业务侧：
+
+1. 从 `@kne/system-layout` 引入 `Card` / `CARD_THEME`（不要直接从 react-box 另起一套色板）
+2. 用 `theme={CARD_THEME.xxx}` 选主题；需要 react-box 内置外观时用字符串 `theme="ribbon"` 等
+3. **不要**在业务 SCSS 里再写卡片背景 / 边框 / 阴影来「对齐玻璃」——会和 Layout 质感分叉
+
+完整视觉对照见示例 **「Card 卡片体系」**。
 
 ```jsx
 import { Card, CARD_THEME } from '@kne/system-layout';
+import '@kne/system-layout/dist/index.css';
 
-<Card theme={CARD_THEME.glass} title="入职清单" extra="2/4">...</Card>
-<Card theme={CARD_THEME.accent} color="#52c41a">...</Card>
+<Card theme={CARD_THEME.glass} title="入职清单" extra="2/4">
+  …
+</Card>
+<Card theme={CARD_THEME.section} title="任务" extra={<Filters />}>
+  …
+</Card>
+<Card theme="halo" title="就绪度" prefix={<Icon />} footer={<Metrics />}>
+  …
+</Card>
 ```
 
-| 主题 | 值 | 适用场景 |
+##### 体系分层
+
+| 层级 | 来源 | 说明 |
 |------|------|------|
-| `CARD_THEME.glass` | `'system-glass'` | 默认内容卡：通透的 liquid glass，融入页面背景 |
-| `CARD_THEME.solid` | `'system-solid'` | 列表项 / 移动端卡片 / 浮层面板：更致密的 liquid glass，信息密集时保证可读 |
-| `CARD_THEME.tint` | `'system-tint'` | 欢迎区、提示区等需要强调的区块：主色染色的 liquid glass，标题为主色 |
-| `CARD_THEME.accent` | `'system-accent'` | 数据概览 / 统计卡：liquid glass + 顶部主色色带 |
+| 玻璃系 | 本库 `CARD_THEME` | `glass` / `solid` / `tint` / `accent`：liquid glass，融入 SystemLayout 半透明背景 |
+| 结构系 | 本库 `CARD_THEME` | `banner` / `panel` / `section`：固定结构或实心底，不走玻璃色板 |
+| 内置外观 | `@kne/react-box` | `ribbon` / `inset` / `halo` / `split`：字符串 `theme`，无需经 `CARD_THEME` |
 
-所有主题都按 liquid glass 绘制：半透明渐变底、左上斜向高光、白色高光描边与内侧顶部亮边，并对背景做 `blur(20px) saturate(180%)`，与 Toolbar、胶囊导航栏的玻璃质感一致。
+##### 本库主题（CARD_THEME）
 
-主色默认取 `--sl-primary`，跟随宿主主题；传 `color` 时按传入色重算色板（如统计卡按指标色区分）。其余属性（`title`、`subtitle`、`extra`、`description`、`footer`、`prefix`、`padding`、`radius`、`hover`、`colors` 等）与 `@kne/react-box` 的 `Card` 一致。
+| 常量 | 值 | 类型 | 适用场景 |
+|------|------|------|------|
+| `CARD_THEME.glass` | `'system-glass'` | 玻璃 | 默认内容卡：通透 liquid glass |
+| `CARD_THEME.solid` | `'system-solid'` | 玻璃 | 列表项 / 浮层：更致密，信息密时更易读 |
+| `CARD_THEME.tint` | `'system-tint'` | 玻璃 | 欢迎区 / 提示区：主色染色，标题跟主色 |
+| `CARD_THEME.accent` | `'system-accent'` | 玻璃 | 统计 / 概览：liquid glass + 顶部主色色带 |
+| `CARD_THEME.banner` | `'system-banner'` | 结构 | 洞察/引导横幅：多色洗底；`prefix` + 标题/描述 + 右侧 `extra` 网格 |
+| `CARD_THEME.panel` | `'system-panel'` | 结构 | 实心底面板：白底浅边 + 轻阴影（对照表、缺口列表） |
+| `CARD_THEME.section` | `'system-section'` | 结构 | 分区卡：白底无阴影；**标题左侧主色竖条**；筛选 / 分栏等放 `extra` |
+
+玻璃系绘制：半透明渐变底、斜向高光、白描边，并对背景做 `blur(20px) saturate(180%)`，与 Toolbar、胶囊导航一致。
+
+##### react-box 内置主题（字符串）
+
+| `theme` | 说明 |
+|---------|------|
+| `ribbon` | 顶栏色带 + 嵌套条目（子 `Card` 作为条目） |
+| `inset` | 白底容器 + 浅色内嵌条目 |
+| `halo` | 光晕底 + 圆环媒体区 + 底栏指标（适合 `prefix` / `footer`） |
+| `split` | 渐变底 + 内容区双栏子卡 |
+
+##### 常用组合
+
+| 需求 | 推荐 |
+|------|------|
+| Layout 内普通内容块 | `CARD_THEME.glass` |
+| 欢迎条 / 轻提示 | `CARD_THEME.tint` |
+| 数字指标格 | `CARD_THEME.accent` + `color` |
+| 带图标 CTA 横幅 | `CARD_THEME.banner` + `prefix` + `extra` |
+| 白底对照/缺口面板 | `CARD_THEME.panel` |
+| 带左侧强调条的分区（任务列表等） | `CARD_THEME.section`，工具区放 `extra` |
+| 能力/就绪度光晕卡 | `theme="halo"` |
+| 色带 + 条目列表 | `theme="ribbon"`，子节点用无 theme 的 `Card` |
+
+##### 主色与属性
+
+- 主色默认 `--sl-primary`（跟随宿主）；传 `color` 时按该色重算色板（如多色统计卡）
+- 其余 API（`title`、`subtitle`、`extra`、`description`、`footer`、`prefix`、`padding`、`radius`、`hover`、`colors`、嵌套子 `Card` 等）与 `@kne/react-box` 的 `Card` 一致
+
+##### 业务扩展主题（可选）
+
+若只需改结构（等高、footer 贴底等），**继承**本库主题再追加 `css`，不要重写玻璃色板：
+
+```js
+import { CARD_THEME } from '@kne/system-layout';
+import { preset } from '@kne/react-box';
+
+const glass = preset().card.themes[CARD_THEME.glass] || {};
+preset({
+  card: {
+    themes: {
+      myGlass: {
+        ...glass,
+        css: `${glass.css || ''} & { height: 100%; }`
+      }
+    }
+  }
+});
+```
+
+##### 注意
+
+- 引入本库样式：`import '@kne/system-layout/dist/index.css'`（内含 react-box 样式链路）
+- 玻璃场景不要用默认不透明白卡硬盖；需要实心底时用 `panel` / `section`
+- `section` 的左侧竖条依赖标题节点与左 padding（24px）；无 `title` 时不会出现竖条
+- 筛选 Tag、Segmented、空状态等是**内容**，放 `extra` / `children`，不要写进主题 CSS
 
 ---
+
 
 #### 响应式工具
 
