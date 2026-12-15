@@ -9,7 +9,7 @@
 - **子系统切换（ModuleSwitcher）**：侧栏模块下拉切换 UI 与样式；经 `menuHeader` + `MenuHeaderStack` 与 userCard 组合，业务只传数据与回调。
 - **AI 对话框**：桌面端支持小窗口和内嵌面板两种展示模式；移动端提供可拖动的悬浮入口按钮，点击后全屏展示对话框。
 - **响应式工具**：透传 `@kne/responsive-utils` 的响应式工具，支持断点检测、媒体查询、弹层容器等功能。
-- **卡片体系（Card / CARD_THEME）**：基于 `@kne/react-box`。本库注册玻璃系（glass/solid/tint/accent）与结构系（banner 横幅、panel 实心底、section 标题左侧主色竖条）；亦可直接使用 react-box 内置 ribbon/inset/halo/split。选用约定与扩展方式见 `doc/api.md`「Card / CARD_THEME」，视觉对照见示例「Card 卡片体系」。
+- **卡片体系（Card / CARD_THEME）**：页面内容卡与主题体系。加载时自动合并系统主题，日常无需调 `preset`。玻璃系 glass/solid/tint/accent；结构系 banner/panel/section；外观主题见 `BOX_THEME`（ribbon/inset/halo/split）。扩展用 `preset` / `createCardTheme`。详见 `doc/api.md`「Card / CARD_THEME」与示例「Card 卡片体系」。
 - **主题适配**：提供 `themeToken` 配置，将常用 Ant Design 组件背景色设为透明，适配半透明背景风格。
 
 #### 卡片选用速览
@@ -22,7 +22,7 @@
 | 引导横幅（图标 + CTA） | `CARD_THEME.banner` |
 | 白底对照面板 | `CARD_THEME.panel` |
 | 分区块（左侧强调条 + 工具区） | `CARD_THEME.section` |
-| 光晕 / 色带 / 双栏等特殊外观 | `theme="halo"\|"ribbon"\|"inset"\|"split"` |
+| 光晕 / 色带 / 双栏等特殊外观 | `BOX_THEME.halo` / `ribbon` / `inset` / `split` |
 
 #### 注意
 
@@ -30,7 +30,7 @@
 * 页面卡片请用本库 `Card` + `CARD_THEME`，勿在业务里自写玻璃背景与边框
 
 ```js
-import SystemLayout, { Card, CARD_THEME } from '@kne/system-layout';
+import SystemLayout, { Card, CARD_THEME, PersonalCard } from '@kne/system-layout';
 import '@kne/system-layout/dist/index.css';
 ```
 

@@ -1,21 +1,12 @@
 import { Card, preset, createThemeColors } from '@kne/react-box';
 import '@kne/react-box/dist/index.css';
+import { CARD_THEME } from './themes';
+
+export { CARD_THEME, BOX_THEME } from './themes';
+export { createCardTheme, getCardTheme, listCardThemes } from './createCardTheme';
 
 // 主题注册色：实例未传 color 时走 --sl-* 变量，跟随宿主主色；传了其它色则按该色计算
 const SYSTEM_COLOR = '#4183f0';
-
-export const CARD_THEME = {
-  glass: 'system-glass',
-  solid: 'system-solid',
-  tint: 'system-tint',
-  accent: 'system-accent',
-  // 横幅：多色洗底 + prefix/标题/描述/右侧 extra 网格（自 talent-saas InsightBanner 泛化）
-  banner: 'system-banner',
-  // 实心底面板：白底浅边 + 轻阴影（自 talent-saas readinessGaps 泛化）
-  panel: 'system-panel',
-  // 分区卡：白底浅边无阴影 + 标题左侧主色竖条（自 talent-saas RoleInsights 泛化）
-  section: 'system-section'
-};
 
 const mix = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 

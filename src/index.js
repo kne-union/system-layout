@@ -7,8 +7,39 @@ export { useContext as useLayoutContext } from './context';
 export { default as themeToken } from './themeToken';
 export { default as BarChartIcon } from './Toolbar/BarChartIcon';
 export { default as FooterOpenIcon } from './Page/FooterOpenIcon';
-export { default as Card, CARD_THEME } from './Card';
+export { default as Card, CARD_THEME, BOX_THEME, createCardTheme, getCardTheme, listCardThemes } from './Card';
 export { default as ModuleSwitcher, MenuHeaderStack } from './ModuleSwitcher';
+
+// 卡片相关扩展导出（加载时已合并系统 CARD_THEME）
+export {
+  CardRibbon,
+  createThemeColors,
+  resolveCreateThemeColors,
+  THEME_COLOR_KEYS,
+  preset,
+  globalParams,
+  Zsh,
+  Jelly,
+  Result,
+  SuccessResult,
+  WarningResult,
+  ErrorResult,
+  InfoResult,
+  PersonalCard,
+  GlassCard,
+  ColorfulCard,
+  HeaderCard,
+  AuroraCard,
+  GlowEffect,
+  StackCard,
+  ResultCard,
+  ResultCardSuccess,
+  ResultCardWarning,
+  ResultCardError,
+  ResultCardInfo,
+  defaultColors,
+  withColors
+} from './box';
 
 export {
   MOBILE_BREAKPOINT as mobileBreakpoint,

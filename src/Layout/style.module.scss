@@ -790,33 +790,66 @@
     .ant-btn {
       border-radius: 999px;
 
-      // 次要按钮半透明 + 模糊，透出背景，与玻璃面板融合
+      // 次要按钮：无描边，靠实面 + 轻阴影区分层次
       &:not(.ant-btn-primary):not(.ant-btn-dangerous):not(.ant-btn-link):not(.ant-btn-dashed):not(.ant-btn-text):not(.ant-input-search-btn):not(:disabled) {
-        background: var(--sl-glass-bg-subtle);
+        background: var(--sl-btn-default-bg);
         color: var(--sl-primary);
-        backdrop-filter: blur(16px) saturate(1.4);
-        -webkit-backdrop-filter: blur(16px) saturate(1.4);
-        // 高光边框：亮白描边 + 顶部内高光
-        border-color: var(--sl-glass-border-strong) !important;
-        box-shadow:
-          var(--sl-shadow-md),
-          inset 0 1px 1px 0 rgba(255, 255, 255, 0.7);
-      }
-
-      &:not(.ant-btn-link):not(.ant-btn-dashed):not(.ant-btn-text):not(.ant-input-search-btn):not(:disabled) {
-        border: 1px solid var(--sl-glass-border) !important;
-        box-shadow: var(--sl-shadow-md);
-        backdrop-filter: blur(10px);
+        font-weight: 500;
+        backdrop-filter: blur(16px) saturate(1.35);
+        -webkit-backdrop-filter: blur(16px) saturate(1.35);
+        border: none !important;
+        box-shadow: var(--sl-btn-default-shadow);
+        transition:
+          background var(--sl-transition-fast),
+          box-shadow var(--sl-transition-fast),
+          transform var(--sl-transition-fast);
 
         &:hover:not(:disabled):not(.ant-btn-loading) {
-          backdrop-filter: blur(40px) saturate(1.5) brightness(1.2);
-          transform: scale(1.04);
+          background: var(--sl-btn-default-bg-hover);
+          backdrop-filter: blur(20px) saturate(1.45);
+          -webkit-backdrop-filter: blur(20px) saturate(1.45);
+          transform: scale(1.03);
+        }
+
+        &:active:not(:disabled):not(.ant-btn-loading) {
+          background: var(--sl-btn-default-bg-active);
+          box-shadow: var(--sl-btn-pressed-shadow) !important;
+          transform: scale(0.99);
         }
       }
 
-      &:active:not(.ant-btn-loading) {
-        box-shadow: none !important;
-        transform: scale(1);
+      &.ant-btn-primary:not(:disabled) {
+        box-shadow: var(--sl-shadow-md);
+        transition:
+          box-shadow var(--sl-transition-fast),
+          transform var(--sl-transition-fast);
+
+        &:hover:not(.ant-btn-loading) {
+          transform: scale(1.03);
+        }
+
+        &:active:not(.ant-btn-loading) {
+          box-shadow: var(--sl-btn-pressed-shadow-primary) !important;
+          transform: scale(0.99);
+        }
+      }
+
+      &.ant-btn-dangerous:not(.ant-btn-link):not(.ant-btn-dashed):not(.ant-btn-text):not(:disabled) {
+        box-shadow:
+          0 5px 10px 0 color-mix(in srgb, var(--ant-color-error, #ff4d4f) 12%, transparent),
+          0 15px 30px 0 color-mix(in srgb, var(--ant-color-error, #ff4d4f) 18%, transparent);
+        transition:
+          box-shadow var(--sl-transition-fast),
+          transform var(--sl-transition-fast);
+
+        &:hover:not(.ant-btn-loading) {
+          transform: scale(1.03);
+        }
+
+        &:active:not(.ant-btn-loading) {
+          box-shadow: var(--sl-btn-pressed-shadow) !important;
+          transform: scale(0.99);
+        }
       }
 
       &:disabled {
@@ -831,16 +864,6 @@
         &.ant-btn-variant-text {
           background: transparent;
         }
-      }
-
-      &.ant-btn-primary:not(:disabled) {
-        box-shadow: var(--sl-shadow-md);
-      }
-
-      &.ant-btn-dangerous:not(.ant-btn-link):not(.ant-btn-dashed):not(.ant-btn-text):not(:disabled) {
-        box-shadow:
-          0 5px 10px 0 color-mix(in srgb, var(--ant-color-error, #ff4d4f) 12%, transparent),
-          0 15px 30px 0 color-mix(in srgb, var(--ant-color-error, #ff4d4f) 18%, transparent);
       }
     }
 

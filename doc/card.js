@@ -1,8 +1,39 @@
-const { default: SystemLayout, Page, Card, CARD_THEME } = _SystemLayout;
+const { default: SystemLayout, Page, Card, CARD_THEME, BOX_THEME, preset, createCardTheme } = _SystemLayout;
 const { Flex, Typography, Space, Tag, Button, Row, Col, Statistic, Segmented, Empty } = antd;
 const { Text, Title, Paragraph } = Typography;
 const { RocketOutlined, CheckCircleOutlined, ThunderboltOutlined } = icons;
 const { useState } = React;
+
+// —— 业务扩展（可选）：优先级高于包内系统主题 ——
+// 1) preset：基于系统主题浅合并，注册业务主题名（勿直接污染 CARD_THEME.*）
+const glassBase = preset().card.themes[CARD_THEME.glass] || {};
+preset({
+  card: {
+    themes: {
+      'biz-glass-roomy': {
+        ...glassBase,
+        padding: 28,
+        titleFontSize: 18,
+        headerMarginBottom: 12
+      }
+    }
+  }
+});
+// 2) createCardTheme：继承 base + 追加 css
+createCardTheme({
+  name: 'biz-section-fill',
+  base: CARD_THEME.section,
+  css: `
+    & { min-height: 160px; }
+    & [data-slot="content"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 96px;
+    }
+  `
+});
+
 
 const SYSTEM_THEMES = [
   {
@@ -51,11 +82,12 @@ const SYSTEM_THEMES = [
 ];
 
 const BUILTIN_THEMES = [
-  { key: 'ribbon', theme: 'ribbon', title: 'ribbon', desc: 'react-box 内置：顶栏色带 + 嵌套条目' },
-  { key: 'inset', theme: 'inset', title: 'inset', desc: 'react-box 内置：白底容器 + 浅色内嵌条目' },
-  { key: 'halo', theme: 'halo', title: 'halo', desc: 'react-box 内置：光晕底 + 圆环媒体区' },
-  { key: 'split', theme: 'split', title: 'split', desc: 'react-box 内置：渐变底 + 双栏子卡结构' }
+  { key: 'ribbon', theme: BOX_THEME.ribbon, title: 'ribbon', desc: 'BOX_THEME：顶栏色带 + 嵌套条目' },
+  { key: 'inset', theme: BOX_THEME.inset, title: 'inset', desc: 'BOX_THEME：白底容器 + 浅色内嵌条目' },
+  { key: 'halo', theme: BOX_THEME.halo, title: 'halo', desc: 'BOX_THEME：光晕底 + 圆环媒体区' },
+  { key: 'split', theme: BOX_THEME.split, title: 'split', desc: 'BOX_THEME：渐变底 + 双栏子卡结构' }
 ];
+
 
 const SampleItems = () => (
   <>
@@ -91,13 +123,12 @@ const CardSystemExample = () => {
         <Card theme={CARD_THEME.tint} hover={false}>
           <Flex vertical gap={8}>
             <Title level={4} style={{ margin: 0 }}>
-              基于 @kne/react-box 的卡片系统
+              Card 卡片体系
             </Title>
             <Paragraph type="secondary" style={{ margin: 0 }}>
-              从 <Text code>@kne/system-layout</Text> 引入 <Text code>Card</Text> / <Text code>CARD_THEME</Text>
-              。玻璃系主题贴合 Layout 半透明背景；<Text code>banner</Text> / <Text code>panel</Text> / <Text code>section</Text> 为通用结构主题；
-              <Text code>ribbon</Text> / <Text code>inset</Text> / <Text code>halo</Text> / <Text code>split</Text> 为 react-box 内置外观，可直接
-              <Text code>theme=&quot;…&quot;</Text> 使用。
+              引入 <Text code>Card</Text> / <Text code>CARD_THEME</Text> / <Text code>BOX_THEME</Text>
+              即可使用；系统主题在包加载时已自动合并，日常无需调 <Text code>preset</Text>
+              。需要自定义时见下方「业务扩展」。
             </Paragraph>
             <Space wrap>
               {Object.entries(CARD_THEME).map(([name, value]) => (
@@ -110,7 +141,56 @@ const CardSystemExample = () => {
         </Card>
 
         <Title level={5} style={{ margin: 0 }}>
-          system-layout 注册主题（CARD_THEME）
+          业务扩展（preset / createCardTheme）
+        </Title>
+        <Paragraph type="secondary" style={{ margin: 0 }}>
+          日常零配置即可用系统主题。仅当要加大间距、等高铺满等再扩展；业务 <Text code>preset</Text> 同名字段会覆盖包内置。
+        </Paragraph>
+        <Row gutter={[12, 12]}>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.glass} title="系统 glass（对照）" description="未扩展，包内默认" hover={false}>
+              <Text type="secondary">theme={'{'}CARD_THEME.glass{'}'}</Text>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme="biz-glass-roomy" title="preset 扩展 · biz-glass-roomy" description="继承 glass，加大 padding / 标题字号" hover={false}>
+              <Flex vertical gap={6}>
+                <Text type="secondary">theme=&quot;biz-glass-roomy&quot;</Text>
+                <Text code style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>
+                  {`preset({ card: { themes: {
+  'biz-glass-roomy': {
+    ...preset().card.themes[CARD_THEME.glass],
+    padding: 28,
+    titleFontSize: 18
+  }
+}}})`}
+                </Text>
+              </Flex>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.section} title="系统 section（对照）" extra={<Tag>对照</Tag>}>
+              <Text type="secondary">theme={'{'}CARD_THEME.section{'}'}</Text>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme="biz-section-fill" title="createCardTheme · biz-section-fill" extra={<Tag color="processing">扩展</Tag>}>
+              <Flex vertical gap={6} style={{ width: '100%', alignItems: 'center' }}>
+                <Text type="secondary">继承 section + 追加 css（min-height / content 居中）</Text>
+                <Text code style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>
+                  {`createCardTheme({
+  name: 'biz-section-fill',
+  base: CARD_THEME.section,
+  css: '& { min-height: 160px; } …'
+})`}
+                </Text>
+              </Flex>
+            </Card>
+          </Col>
+        </Row>
+
+        <Title level={5} style={{ margin: 0 }}>
+          系统主题（CARD_THEME）
         </Title>
         <Row gutter={[12, 12]}>
           {SYSTEM_THEMES.filter(item => item.key !== 'banner' && item.key !== 'panel' && item.key !== 'section').map(item => (
@@ -190,8 +270,9 @@ const CardSystemExample = () => {
         </Card>
 
         <Title level={5} style={{ margin: '8px 0 0' }}>
-          react-box 内置主题（字符串 theme）
+          外观主题（BOX_THEME）
         </Title>
+
         <Row gutter={[12, 12]}>
           {BUILTIN_THEMES.map(item => (
             <Col xs={24} md={12} key={item.key}>

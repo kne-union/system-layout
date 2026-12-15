@@ -210,7 +210,7 @@
     },
     {
       "title": "Card 卡片体系",
-      "description": "专门展示基于 @kne/react-box 的卡片系统：system-layout 的 CARD_THEME（glass/solid/tint/accent/banner/panel/section），以及 react-box 内置 ribbon/inset/halo/split；在 SystemLayout 渐变背景上对照质感与结构",
+      "description": "Card / CARD_THEME 与 BOX_THEME 对照；含业务扩展区块（preset 继承注册、createCardTheme 追加 css）",
       "code": "./card.js",
       "scope": [
         {
