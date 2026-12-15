@@ -1,9 +1,8 @@
-import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
+import { useMemo, useState, useRef, useEffect, useCallback, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { Flex, Row, Col, ConfigProvider } from 'antd';
 import classnames from 'classnames';
 import localStorage from '@kne/local-storage';
-import { Image } from '@kne/react-file';
 import UserCard from './UserCard';
 import Menu from '../Menu';
 import Toolbar from '../Toolbar';
@@ -17,6 +16,7 @@ import { Provider } from '../context';
 import { LAYOUT_SCOPE_CLASS, syncLayoutScope, clearLayoutScope } from '../layoutScope';
 import { useLocation } from 'react-router-dom';
 import useIsMobile from '../useIsMobile';
+import { resolveLogoNode } from '../resolveMedia';
 import { ResponsiveProvider, useResponsiveContext, findResponsiveScroll, findScrollParent, getDefaultScrollElement, RESPONSIVE_BOUNDARY_CLASS, RESPONSIVE_CONTAINER_CLASS, RESPONSIVE_SCROLL_CLASS } from '@kne/responsive-utils';
 import 'simplebar-react/dist/simplebar.min.css';
 
@@ -111,16 +111,6 @@ const LayoutResponsiveScope = ({ boundaryRef, scrollRef, getScrollElement, child
 const LayoutMenuOpenKey = 'LAYOUT_MENU_OPEN';
 
 const DRAG_THRESHOLD = 4;
-
-// logo 加载失败探针：react-file 的 Image 组件加载失败时会渲染 error 节点，
-// 借此感知失败并把 logo 置空，使失败态与「不显示」完全一致
-const LogoErrorCatcher = ({ onError }) => {
-  useEffect(() => {
-    onError && onError();
-    return undefined;
-  }, []);
-  return null;
-};
 
 const MobileAiEntry = ({ variant, onOpen }) => {
   const btnRef = useRef(null);
@@ -242,8 +232,22 @@ const Layout = ({
   const handleLogoError = useCallback(() => {
     setLogoLoadFailed(true);
   }, []);
-  // logo 指向变化时重置失败态（用 src/id 原始值做 key，避免 logo 对象引用不稳定导致重置循环）
-  const logoKey = logo && (logo.src || logo.id);
+  // logo 变化时重置失败态；JSX 节点用固定 key，避免父组件重渲染导致失败态被反复清掉
+  const logoKey = (() => {
+    if (logo === undefined || logo === null || logo === false) {
+      return logo;
+    }
+    if (typeof logo === 'string') {
+      return logo;
+    }
+    if (isValidElement(logo)) {
+      return 'jsx';
+    }
+    if (logo && typeof logo === 'object') {
+      return logo.src || logo.id || 'object';
+    }
+    return String(logo);
+  })();
   const lastLogoKeyRef = useRef(logoKey);
   useEffect(() => {
     if (lastLogoKeyRef.current !== logoKey) {
@@ -251,6 +255,12 @@ const Layout = ({
       setLogoLoadFailed(false);
     }
   }, [logoKey]);
+  const logoNode = useMemo(() => {
+    if (logoLoadFailed) {
+      return null;
+    }
+    return resolveLogoNode(logo, { defaultSrc: defaultLogo, onError: handleLogoError });
+  }, [logo, logoLoadFailed, handleLogoError]);
   const contextValue = useMemo(() => {
     return {
       setToolbarShow,
@@ -266,10 +276,10 @@ const Layout = ({
       setBottomBarMode,
       bottomBarScrolling,
       setBottomBarScrolling,
-      logo: logoLoadFailed ? null : logo === undefined ? { src: defaultLogo } : logo && (logo.src || logo.id) ? Object.assign({}, logo, { error: <LogoErrorCatcher onError={handleLogoError} /> }) : null,
+      logo: logoNode,
       userAvatar
     };
-  }, [deviceIsMobile, logo, logoLoadFailed, handleLogoError, userAvatar, scrollReady, toolbarShow, toolbarMinimal, pageFooterShow, bottomBarMode, bottomBarScrolling]);
+  }, [deviceIsMobile, logoNode, userAvatar, scrollReady, toolbarShow, toolbarMinimal, pageFooterShow, bottomBarMode, bottomBarScrolling]);
   const topRef = useRef(null);
   const pageRef = useRef(null);
   const layoutBoundaryRef = useRef(null);
@@ -378,7 +388,7 @@ const Layout = ({
             // 收起态点击 logo 直接展开菜单，解决触屏设备无法发现展开按钮的问题
             onClick={!menuOpen ? toggleMenuOpen : undefined}
           >
-            <Image {...contextValue.logo} />
+            {contextValue.logo}
           </span>
         ) : null}
         <div

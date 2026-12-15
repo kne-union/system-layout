@@ -11,8 +11,8 @@
 | `background` | `string` | `linear-gradient(0deg, #BBCFE7 0%, #BBCFE7 100%), #FFFFFF` | 布局背景样式 |
 | `menuMaxWidth` | `string` | `254px` | 菜单展开时的最大宽度（桌面端） |
 | `menuMinWidth` | `string` | `84px` | 菜单收起时的最小宽度（桌面端） |
-| `logo` | `object` \| `null` \| `false` | 默认 Logo | Logo 配置，props 传递给 `@kne/react-file` 的 Image 组件。不传时显示默认 Logo；传 `null`、`false` 或不含 `src` / `id` 的对象时不显示 Logo，只保留展开收起按钮。图片加载中和加载失败的占位图都限制在 24px 高 |
-| `menuHeader` | `ReactNode` \| `function` | 默认 UserCard | 菜单头部内容，函数形式接收 `{ menuOpen, userCard }` 参数 |
+| `logo` | `ReactNode` \| `string` \| `object` \| `null` \| `false` | 默认 Logo | Logo 节点。推荐直接传 JSX（如 `<img src={…} />` 或业务 Image）。不传时显示默认 Logo；传 `null` / `false` 不显示。兼容 `string` URL 与旧对象 `{ src }`（不再支持按文件 `id` 解析） |
+| `menuHeader` | `ReactNode` \| `function` | 默认 UserCard | 菜单头部内容，函数形式接收 `{ menuOpen, userCard }` 参数。可与 `ModuleSwitcher` / `MenuHeaderStack` 组合实现子系统切换（参考 talent-saas TenantAdmin） |
 | `userInfo` | `object` | - | 用户信息，详见 userInfo 配置 |
 | `aiDialog` | `object` | `null` | AI 对话框配置，包含 `title` 和 `content` 字段 |
 | `openScrollbar` | `boolean` | - | 是否开启自定义滚动条（SimpleBar），默认桌面端开启、移动端关闭 |
@@ -38,10 +38,10 @@
 |------|------|------|
 | `name` | `string` | 用户名 |
 | `email` | `string` | 邮箱 |
-| `avatar` | `string` | 头像 URL |
+| `avatar` | `ReactNode` \| `string` | 头像。推荐传 JSX；传 `string` 时用 antd Avatar 的 `src` |
 | `phone` | `string` | 手机号 |
 | `description` | `string` | 描述信息 |
-| `extra` | `ReactNode` | 额外展示内容 |
+| `extra` | `ReactNode` | 额外展示内容（展开态显示在用户信息下方）。常用于传入外部语言切换组件（如 `components-admin:Account@Language`）；槽位样式由 UserCard `user-extra` 提供 |
 
 #### aiDialog 配置
 
@@ -196,8 +196,55 @@ const { setToolbarShow, setNavbarShow, setMenuOpen, deviceIsMobile, logo, userAv
 | `deviceIsMobile` | `boolean` | 当前是否为移动端模式 |
 | `toolbarShow` | `boolean` | 移动端底部工具栏当前是否显示 |
 | `toolbarMinimal` | `boolean` | 移动端工具栏是否为收起后的窄高度 |
-| `logo` | `object` \| `null` | Logo 配置对象，不显示 Logo 时为 `null` |
-| `userAvatar` | `string` | 用户头像 URL |
+| `logo` | `ReactNode` \| `null` | 已解析的 Logo 节点，不显示时为 `null` |
+| `userAvatar` | `ReactNode` \| `string` | 用户头像（与 `userInfo.avatar` 一致） |
+
+---
+
+### ModuleSwitcher / MenuHeaderStack
+
+侧栏子系统切换 UI（样式在本包内）。业务只传模块列表与 `onChange`；语言切换等仍由外部组件经 `userInfo.extra` 传入。
+
+```js
+import SystemLayout, { ModuleSwitcher, MenuHeaderStack } from '@kne/system-layout';
+
+<SystemLayout
+  userInfo={{
+    name: 'Lucy',
+    extra: <Language colorful={false} /> // 外部组件
+  }}
+  menuHeader={({ menuOpen, userCard }) => (
+    <MenuHeaderStack menuOpen={menuOpen}>
+      {userCard}
+      <ModuleSwitcher
+        menuOpen={menuOpen}
+        modules={[
+          { key: 'hiring', label: '招聘入职', description: '…', tone: 'indigo', icon: <Icon /> },
+          { key: 'people', label: '组织人事', tone: 'teal', icon: <Icon /> }
+        ]}
+        activeKey={activeModule}
+        onChange={setActiveModule}
+        currentHint="当前模块"
+        switchCaption="切换子系统"
+      />
+    </MenuHeaderStack>
+  )}
+  menu={{ base, items }}
+/>
+```
+
+#### ModuleSwitcher 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `modules` | `array` | `[]` | `{ key, label, description?, icon?, tone?: 'indigo'\|'teal'\|'amber', disabled? }` |
+| `activeKey` | `string` | - | 当前模块 key |
+| `onChange` | `(key) => void` | - | 切换回调 |
+| `menuOpen` | `boolean` | `true` | 与侧栏展开态同步 |
+| `currentHint` | `string` | - | 触发器上方小字提示 |
+| `switchCaption` | `string` | - | 下拉面板标题 |
+
+`MenuHeaderStack`：`menuOpen` + `children`，用于纵向堆叠 userCard 与 ModuleSwitcher。
 
 ---
 
@@ -243,29 +290,110 @@ import { themeToken } from '@kne/system-layout';
 
 ---
 
-### Card / CARD_THEME
+### Card / CARD_THEME（卡片体系）
 
-页面卡片使用 `@kne/react-box` 的 `Card`，本库在其上注册了一组贴合 SystemLayout 风格的主题。业务直接从本库引入 `Card`，通过 `theme` 选择主题，不要再自己写卡片背景、边框、阴影。
+页面内容卡统一走 `@kne/react-box` 的 `Card`。本库在包加载时向 react-box `preset` 注册一套贴合 SystemLayout 的主题，并通过 `CARD_THEME` 导出主题名常量。业务侧：
+
+1. 从 `@kne/system-layout` 引入 `Card` / `CARD_THEME`（不要直接从 react-box 另起一套色板）
+2. 用 `theme={CARD_THEME.xxx}` 选主题；需要 react-box 内置外观时用字符串 `theme="ribbon"` 等
+3. **不要**在业务 SCSS 里再写卡片背景 / 边框 / 阴影来「对齐玻璃」——会和 Layout 质感分叉
+
+完整视觉对照见示例 **「Card 卡片体系」**。
 
 ```jsx
 import { Card, CARD_THEME } from '@kne/system-layout';
+import '@kne/system-layout/dist/index.css';
 
-<Card theme={CARD_THEME.glass} title="入职清单" extra="2/4">...</Card>
-<Card theme={CARD_THEME.accent} color="#52c41a">...</Card>
+<Card theme={CARD_THEME.glass} title="入职清单" extra="2/4">
+  …
+</Card>
+<Card theme={CARD_THEME.section} title="任务" extra={<Filters />}>
+  …
+</Card>
+<Card theme="halo" title="就绪度" prefix={<Icon />} footer={<Metrics />}>
+  …
+</Card>
 ```
 
-| 主题 | 值 | 适用场景 |
+#### 体系分层
+
+| 层级 | 来源 | 说明 |
 |------|------|------|
-| `CARD_THEME.glass` | `'system-glass'` | 默认内容卡：通透的 liquid glass，融入页面背景 |
-| `CARD_THEME.solid` | `'system-solid'` | 列表项 / 移动端卡片 / 浮层面板：更致密的 liquid glass，信息密集时保证可读 |
-| `CARD_THEME.tint` | `'system-tint'` | 欢迎区、提示区等需要强调的区块：主色染色的 liquid glass，标题为主色 |
-| `CARD_THEME.accent` | `'system-accent'` | 数据概览 / 统计卡：liquid glass + 顶部主色色带 |
+| 玻璃系 | 本库 `CARD_THEME` | `glass` / `solid` / `tint` / `accent`：liquid glass，融入 SystemLayout 半透明背景 |
+| 结构系 | 本库 `CARD_THEME` | `banner` / `panel` / `section`：固定结构或实心底，不走玻璃色板 |
+| 内置外观 | `@kne/react-box` | `ribbon` / `inset` / `halo` / `split`：字符串 `theme`，无需经 `CARD_THEME` |
 
-所有主题都按 liquid glass 绘制：半透明渐变底、左上斜向高光、白色高光描边与内侧顶部亮边，并对背景做 `blur(20px) saturate(180%)`，与 Toolbar、胶囊导航栏的玻璃质感一致。
+#### 本库主题（CARD_THEME）
 
-主色默认取 `--sl-primary`，跟随宿主主题；传 `color` 时按传入色重算色板（如统计卡按指标色区分）。其余属性（`title`、`subtitle`、`extra`、`description`、`footer`、`prefix`、`padding`、`radius`、`hover`、`colors` 等）与 `@kne/react-box` 的 `Card` 一致。
+| 常量 | 值 | 类型 | 适用场景 |
+|------|------|------|------|
+| `CARD_THEME.glass` | `'system-glass'` | 玻璃 | 默认内容卡：通透 liquid glass |
+| `CARD_THEME.solid` | `'system-solid'` | 玻璃 | 列表项 / 浮层：更致密，信息密时更易读 |
+| `CARD_THEME.tint` | `'system-tint'` | 玻璃 | 欢迎区 / 提示区：主色染色，标题跟主色 |
+| `CARD_THEME.accent` | `'system-accent'` | 玻璃 | 统计 / 概览：liquid glass + 顶部主色色带 |
+| `CARD_THEME.banner` | `'system-banner'` | 结构 | 洞察/引导横幅：多色洗底；`prefix` + 标题/描述 + 右侧 `extra` 网格 |
+| `CARD_THEME.panel` | `'system-panel'` | 结构 | 实心底面板：白底浅边 + 轻阴影（对照表、缺口列表） |
+| `CARD_THEME.section` | `'system-section'` | 结构 | 分区卡：白底无阴影；**标题左侧主色竖条**；筛选 / 分栏等放 `extra` |
+
+玻璃系绘制：半透明渐变底、斜向高光、白描边，并对背景做 `blur(20px) saturate(180%)`，与 Toolbar、胶囊导航一致。
+
+#### react-box 内置主题（字符串）
+
+| `theme` | 说明 |
+|---------|------|
+| `ribbon` | 顶栏色带 + 嵌套条目（子 `Card` 作为条目） |
+| `inset` | 白底容器 + 浅色内嵌条目 |
+| `halo` | 光晕底 + 圆环媒体区 + 底栏指标（适合 `prefix` / `footer`） |
+| `split` | 渐变底 + 内容区双栏子卡 |
+
+#### 常用组合
+
+| 需求 | 推荐 |
+|------|------|
+| Layout 内普通内容块 | `CARD_THEME.glass` |
+| 欢迎条 / 轻提示 | `CARD_THEME.tint` |
+| 数字指标格 | `CARD_THEME.accent` + `color` |
+| 带图标 CTA 横幅 | `CARD_THEME.banner` + `prefix` + `extra` |
+| 白底对照/缺口面板 | `CARD_THEME.panel` |
+| 带左侧强调条的分区（任务列表等） | `CARD_THEME.section`，工具区放 `extra` |
+| 能力/就绪度光晕卡 | `theme="halo"` |
+| 色带 + 条目列表 | `theme="ribbon"`，子节点用无 theme 的 `Card` |
+
+#### 主色与属性
+
+- 主色默认 `--sl-primary`（跟随宿主）；传 `color` 时按该色重算色板（如多色统计卡）
+- 其余 API（`title`、`subtitle`、`extra`、`description`、`footer`、`prefix`、`padding`、`radius`、`hover`、`colors`、嵌套子 `Card` 等）与 `@kne/react-box` 的 `Card` 一致
+
+#### 业务扩展主题（可选）
+
+若只需改结构（等高、footer 贴底等），**继承**本库主题再追加 `css`，不要重写玻璃色板：
+
+```js
+import { CARD_THEME } from '@kne/system-layout';
+import { preset } from '@kne/react-box';
+
+const glass = preset().card.themes[CARD_THEME.glass] || {};
+preset({
+  card: {
+    themes: {
+      myGlass: {
+        ...glass,
+        css: `${glass.css || ''} & { height: 100%; }`
+      }
+    }
+  }
+});
+```
+
+#### 注意
+
+- 引入本库样式：`import '@kne/system-layout/dist/index.css'`（内含 react-box 样式链路）
+- 玻璃场景不要用默认不透明白卡硬盖；需要实心底时用 `panel` / `section`
+- `section` 的左侧竖条依赖标题节点与左 padding（24px）；无 `title` 时不会出现竖条
+- 筛选 Tag、Segmented、空状态等是**内容**，放 `extra` / `children`，不要写进主题 CSS
 
 ---
+
 
 ### 响应式工具
 

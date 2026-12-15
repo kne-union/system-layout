@@ -8,7 +8,13 @@ export const CARD_THEME = {
   glass: 'system-glass',
   solid: 'system-solid',
   tint: 'system-tint',
-  accent: 'system-accent'
+  accent: 'system-accent',
+  // 横幅：多色洗底 + prefix/标题/描述/右侧 extra 网格（自 talent-saas InsightBanner 泛化）
+  banner: 'system-banner',
+  // 实心底面板：白底浅边 + 轻阴影（自 talent-saas readinessGaps 泛化）
+  panel: 'system-panel',
+  // 分区卡：白底浅边无阴影 + 标题左侧主色竖条（自 talent-saas RoleInsights 泛化）
+  section: 'system-section'
 };
 
 const mix = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
@@ -82,6 +88,222 @@ const liquidGlass = ({ top, bottom, tint = [], depth }) => ({
   hoverBorderColor: 'rgba(255, 255, 255, 0.9)'
 });
 
+/** 横幅色板：多色渐变洗底 + 软边框，无投影 */
+const createBannerPalette = (color, overrides = {}) => {
+  const primary = color || SYSTEM_COLOR;
+  return createThemeColors(primary, {
+    backgroundImage: 'linear-gradient(99.56deg, rgba(79, 70, 229, 0.07) 0%, rgba(34, 211, 238, 0.07) 55%, rgba(240, 171, 252, 0.07) 100%)',
+    borderColor: 'rgba(79, 70, 229, 0.16)',
+    surface: 'transparent',
+    titleColor: '#0F172A',
+    mutedColor: '#64748B',
+    descriptionColor: '#64748B',
+    itemTitleColor: '#0F172A',
+    itemBackground: 'transparent',
+    itemBorderColor: 'transparent',
+    shadow: 'none',
+    hoverShadow: 'none',
+    hoverBorderColor: 'rgba(79, 70, 229, 0.16)',
+    transition: 'none',
+    ...overrides
+  });
+};
+
+/** 实心底面板：白底 + 浅边 + 轻阴影 */
+const createPanelPalette = (color, overrides = {}) => {
+  const primary = color || SYSTEM_COLOR;
+  return createThemeColors(primary, {
+    borderColor: '#E2E8F0',
+    surface: '#FFFFFF',
+    panelFrom: '#FFFFFF',
+    panelTo: '#FFFFFF',
+    backgroundImage: 'none',
+    glow: 'transparent',
+    titleColor: '#0F172A',
+    mutedColor: '#64748B',
+    descriptionColor: '#64748B',
+    shadow: '0 4px 16px rgba(15, 23, 42, 0.06)',
+    hoverShadow: '0 4px 16px rgba(15, 23, 42, 0.06)',
+    hoverBorderColor: '#E2E8F0',
+    transition: 'none',
+    ...overrides
+  });
+};
+
+/** 分区卡：白底浅边、无投影；标题强调条用主色 */
+const createSectionPalette = (color, overrides = {}) => {
+  const isSystem = !color || color.toLowerCase() === SYSTEM_COLOR;
+  const primary = isSystem ? `var(--primary-color, var(--sl-primary, ${SYSTEM_COLOR}))` : color;
+  return createThemeColors(color || SYSTEM_COLOR, {
+    borderColor: 'rgba(15, 23, 42, 0.06)',
+    surface: '#FFFFFF',
+    panelFrom: '#FFFFFF',
+    panelTo: '#FFFFFF',
+    backgroundImage: 'none',
+    glow: 'transparent',
+    color: primary,
+    accentDeep: primary,
+    titleColor: '#111827',
+    mutedColor: '#94A3B8',
+    descriptionColor: '#64748B',
+    shadow: 'none',
+    hoverShadow: 'none',
+    hoverBorderColor: 'rgba(15, 23, 42, 0.06)',
+    transition: 'none',
+    ...overrides
+  });
+};
+
+const bannerThemeCss = `
+  & {
+    background-color: transparent;
+    background-image: var(--card-background-image);
+    box-shadow: none;
+  }
+  &:hover {
+    box-shadow: none;
+    border-color: var(--card-border);
+  }
+  & [data-slot="media"] {
+    align-items: center;
+    width: 100%;
+  }
+  & [data-slot="main"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+    width: 100%;
+    min-width: 0;
+  }
+  & [data-slot="header"] {
+    display: contents;
+  }
+  & [data-slot="title-wrap"] {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  & [data-slot="title"] {
+    color: var(--card-title, #0F172A);
+    font-size: var(--card-title-size, 14px);
+    font-weight: var(--card-title-weight, 600);
+    line-height: var(--card-title-leading, 20px);
+    white-space: normal;
+  }
+  & [data-slot="content"] {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0;
+    margin: 0;
+  }
+  & [data-slot="description"] {
+    line-height: 16px;
+    color: var(--card-description-color, #64748B);
+  }
+  & [data-slot="extra"] {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-color, var(--sl-primary, ${SYSTEM_COLOR}));
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  & [data-slot="prefix"] {
+    align-items: center;
+  }
+`;
+
+const panelThemeCss = `
+  & {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  &:hover {
+    border-color: #E2E8F0 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  & [data-slot="header"] {
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  & [data-slot="title"] {
+    color: #0F172A;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  & [data-slot="extra"] {
+    display: inline-flex;
+    align-items: center;
+  }
+  & [data-slot="content"] {
+    padding: 0 !important;
+  }
+`;
+
+// 左 padding 24px：标题 ::before 用 left:-24px 贴齐卡片左缘（对齐 RoleInsights.section-title）
+const sectionThemeCss = `
+  & {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    overflow: visible;
+  }
+  &:hover {
+    border-color: rgba(15, 23, 42, 0.06) !important;
+    box-shadow: none !important;
+  }
+  & [data-slot="header"] {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  & [data-slot="title-wrap"] {
+    min-width: 0;
+  }
+  & [data-slot="title"] {
+    position: relative;
+    margin: 0;
+    color: #111827;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+  }
+  & [data-slot="title"]::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 0;
+    width: 4px;
+    height: 24px;
+    border-radius: 0 4px 4px 0;
+    background: var(--card-accent, var(--primary-color, var(--sl-primary, ${SYSTEM_COLOR})));
+  }
+  & [data-slot="extra"] {
+    display: inline-flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+  }
+  & [data-slot="content"] {
+    padding: 0 !important;
+  }
+`;
+
 preset({
   card: {
     createThemeColors: {
@@ -108,7 +330,10 @@ preset({
           tint: [`linear-gradient(180deg, ${mix(primary, 10)} 0%, transparent 56px)`]
         }),
         hoverBorderColor: mix(primary, 28)
-      }))
+      })),
+      [CARD_THEME.banner]: createBannerPalette,
+      [CARD_THEME.panel]: createPanelPalette,
+      [CARD_THEME.section]: createSectionPalette
     },
     themes: {
       [CARD_THEME.glass]: {
@@ -140,6 +365,57 @@ preset({
         accentBar: true,
         accentBarHeight: 3,
         accentBarOpacity: 0.85
+      },
+      [CARD_THEME.banner]: {
+        accent: true,
+        accentBar: false,
+        color: '#4F46E5',
+        radius: 15,
+        padding: '16px 19px',
+        borderWidth: 1,
+        titleFontSize: 14,
+        titleFontWeight: 600,
+        titleLineHeight: '20px',
+        descriptionFontSize: 12,
+        mediaGap: 18,
+        headerMarginBottom: 0,
+        contentGap: 0,
+        hover: false,
+        createThemeColors: CARD_THEME.banner,
+        css: bannerThemeCss
+      },
+      [CARD_THEME.panel]: {
+        accent: false,
+        accentBar: false,
+        color: '#64748B',
+        radius: 16,
+        padding: '20px 20px 16px',
+        borderWidth: 1,
+        contentGap: 12,
+        headerMarginBottom: 14,
+        titleFontSize: 16,
+        titleFontWeight: 700,
+        titleLineHeight: '24px',
+        hover: false,
+        createThemeColors: CARD_THEME.panel,
+        css: panelThemeCss
+      },
+      [CARD_THEME.section]: {
+        accent: false,
+        accentBar: false,
+        color: SYSTEM_COLOR,
+        radius: 12,
+        // 左侧 24px 与标题 ::before left:-24px 对齐，竖条贴卡片左缘
+        padding: '16px 20px 16px 24px',
+        borderWidth: 1,
+        contentGap: 0,
+        headerMarginBottom: 16,
+        titleFontSize: 20,
+        titleFontWeight: 600,
+        titleLineHeight: '24px',
+        hover: false,
+        createThemeColors: CARD_THEME.section,
+        css: sectionThemeCss
       }
     }
   }

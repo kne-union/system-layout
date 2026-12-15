@@ -1,6 +1,6 @@
 {
   "name": "@kne/system-layout",
-  "version": "0.2.19",
+  "version": "0.2.20",
   "description": "用于一个系统初始化布局",
   "syntax": {
     "esmodules": true
@@ -73,7 +73,7 @@
     ]
   },
   "peerDependencies": {
-    "@kne/react-file": "*",
+    "@ant-design/icons": "*",
     "antd": ">=5",
     "lodash": "*",
     "react": "*",
@@ -84,7 +84,6 @@
     "@kne/icon-build": "^0.1.7",
     "@kne/microbundle": "^0.15.5",
     "@kne/modules-dev": "^2.1.16",
-    "@kne/react-file": "^0.1.62",
     "@kne/react-filter": "^1.0.11",
     "@kne/scroll-loader": "^0.1.14",
     "@kne/super-select": "^0.1.51",

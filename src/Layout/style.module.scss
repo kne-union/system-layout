@@ -1450,6 +1450,27 @@
   color: var(--sl-text-2);
 }
 
+// 国际化等外部控件槽：业务通过 userInfo.extra 传入（如 components-admin Language）
+.user-extra {
+  margin-top: 8px;
+  min-width: 0;
+
+  :global(.language) {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  :global(.language-item),
+  :global(.language .ant-btn) {
+    height: auto;
+    min-height: 22px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 22px;
+  }
+}
+
 .page {
   position: relative;
   border-radius: var(--page-radius, 12px);
