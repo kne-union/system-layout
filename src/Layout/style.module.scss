@@ -453,8 +453,8 @@
     }
 
     // FormInfo / InfoPage 分组：玻璃卡片，无阴影（避免盒中盒）
-    // 排除 .list-item-part：FormInfo List 子项灰底 header + 删除依赖自身 min-height/padding，不能被压成 0
-    .ant-card.part:not(.bordered):not(.list-item-part) {
+    // 排除 List/EditableList 子项：头栏里有 .btn-no-padding（删除等），其灰底 header 不能被 min-height:0 / padding 压扁
+    .ant-card.part:not(.bordered):not(:has(> .ant-card-head .btn-no-padding)) {
       border: 1px solid rgba(255, 255, 255, 0.7);
       border-radius: 12px;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%), linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.72) 100%) !important;
@@ -477,7 +477,7 @@
     }
 
     // bordered 分组内嵌的无边框分组已有外框，不再叠一层玻璃卡片
-    .part.bordered .ant-card.part:not(.bordered):not(.list-item-part) {
+    .part.bordered .ant-card.part:not(.bordered):not(:has(> .ant-card-head .btn-no-padding)) {
       border: none;
       border-radius: 0;
       background: transparent !important;
@@ -493,7 +493,7 @@
     }
 
     // 普通分组内嵌普通分组：外层已是玻璃卡片，内层不再叠卡片和左右内边距，与外层直接子内容左对齐
-    .ant-card.part:not(.bordered) .ant-card.part:not(.bordered):not(.list-item-part) {
+    .ant-card.part:not(.bordered) .ant-card.part:not(.bordered):not(:has(> .ant-card-head .btn-no-padding)) {
       border: none;
       border-radius: 0;
       background: transparent !important;
@@ -1187,7 +1187,7 @@
       background: #fff;
     }
 
-    .ant-card.part:not(.bordered):not(.list-item-part) {
+    .ant-card.part:not(.bordered):not(:has(> .ant-card-head .btn-no-padding)) {
       > .ant-card-head {
         padding: 16px 16px 0;
       }
@@ -1198,7 +1198,7 @@
     }
 
     // 弹窗不吃 common-style，嵌套分组需在这里同样去掉左右内边距
-    .ant-card.part:not(.bordered) .ant-card.part:not(.bordered):not(.list-item-part) {
+    .ant-card.part:not(.bordered) .ant-card.part:not(.bordered):not(:has(> .ant-card-head .btn-no-padding)) {
       > .ant-card-head {
         padding: 12px 0 0;
       }
