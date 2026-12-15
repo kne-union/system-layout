@@ -25,7 +25,7 @@ npm i --save @kne/system-layout
 - **子系统切换（ModuleSwitcher）**：侧栏模块下拉切换 UI 与样式；经 `menuHeader` + `MenuHeaderStack` 与 userCard 组合，业务只传数据与回调。
 - **AI 对话框**：桌面端支持小窗口和内嵌面板两种展示模式；移动端提供可拖动的悬浮入口按钮，点击后全屏展示对话框。
 - **响应式工具**：透传 `@kne/responsive-utils` 的响应式工具，支持断点检测、媒体查询、弹层容器等功能。
-- **卡片体系（Card / CARD_THEME）**：基于 `@kne/react-box`。本库注册玻璃系（glass/solid/tint/accent）与结构系（banner 横幅、panel 实心底、section 标题左侧主色竖条）；亦可直接使用 react-box 内置 ribbon/inset/halo/split。选用约定与扩展方式见 `doc/api.md`「Card / CARD_THEME」，视觉对照见示例「Card 卡片体系」。
+- **卡片体系（Card / CARD_THEME）**：页面内容卡与主题体系。加载时自动合并系统主题，日常无需调 `preset`。玻璃系 glass/solid/tint/accent；结构系 banner/panel/section；外观主题见 `BOX_THEME`（ribbon/inset/halo/split）。扩展用 `preset` / `createCardTheme`。详见 `doc/api.md`「Card / CARD_THEME」与示例「Card 卡片体系」。
 - **主题适配**：提供 `themeToken` 配置，将常用 Ant Design 组件背景色设为透明，适配半透明背景风格。
 
 #### 卡片选用速览
@@ -38,7 +38,7 @@ npm i --save @kne/system-layout
 | 引导横幅（图标 + CTA） | `CARD_THEME.banner` |
 | 白底对照面板 | `CARD_THEME.panel` |
 | 分区块（左侧强调条 + 工具区） | `CARD_THEME.section` |
-| 光晕 / 色带 / 双栏等特殊外观 | `theme="halo"\|"ribbon"\|"inset"\|"split"` |
+| 光晕 / 色带 / 双栏等特殊外观 | `BOX_THEME.halo` / `ribbon` / `inset` / `split` |
 
 #### 注意
 
@@ -46,7 +46,7 @@ npm i --save @kne/system-layout
 * 页面卡片请用本库 `Card` + `CARD_THEME`，勿在业务里自写玻璃背景与边框
 
 ```js
-import SystemLayout, { Card, CARD_THEME } from '@kne/system-layout';
+import SystemLayout, { Card, CARD_THEME, PersonalCard } from '@kne/system-layout';
 import '@kne/system-layout/dist/index.css';
 ```
 
@@ -2030,15 +2030,46 @@ render(<BaseExample />);
 ```
 
 - Card 卡片体系
-- 专门展示基于 @kne/react-box 的卡片系统：system-layout 的 CARD_THEME（glass/solid/tint/accent/banner/panel/section），以及 react-box 内置 ribbon/inset/halo/split；在 SystemLayout 渐变背景上对照质感与结构
+- Card / CARD_THEME 与 BOX_THEME 对照；含业务扩展区块（preset 继承注册、createCardTheme 追加 css）
 - _SystemLayout(@kne/current-lib_system-layout)[import * as _SystemLayout from "@kne/system-layout"],(@kne/current-lib_system-layout/dist/index.css),antd(antd),icons(@ant-design/icons)
 
 ```jsx
-const { default: SystemLayout, Page, Card, CARD_THEME } = _SystemLayout;
+const { default: SystemLayout, Page, Card, CARD_THEME, BOX_THEME, preset, createCardTheme } = _SystemLayout;
 const { Flex, Typography, Space, Tag, Button, Row, Col, Statistic, Segmented, Empty } = antd;
 const { Text, Title, Paragraph } = Typography;
 const { RocketOutlined, CheckCircleOutlined, ThunderboltOutlined } = icons;
 const { useState } = React;
+
+// —— 业务扩展（可选）：优先级高于包内系统主题 ——
+// 1) preset：基于系统主题浅合并，注册业务主题名（勿直接污染 CARD_THEME.*）
+const glassBase = preset().card.themes[CARD_THEME.glass] || {};
+preset({
+  card: {
+    themes: {
+      'biz-glass-roomy': {
+        ...glassBase,
+        padding: 28,
+        titleFontSize: 18,
+        headerMarginBottom: 12
+      }
+    }
+  }
+});
+// 2) createCardTheme：继承 base + 追加 css
+createCardTheme({
+  name: 'biz-section-fill',
+  base: CARD_THEME.section,
+  css: &#96;
+    & { min-height: 160px; }
+    & [data-slot="content"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 96px;
+    }
+  &#96;
+});
+
 
 const SYSTEM_THEMES = [
   {
@@ -2087,11 +2118,12 @@ const SYSTEM_THEMES = [
 ];
 
 const BUILTIN_THEMES = [
-  { key: 'ribbon', theme: 'ribbon', title: 'ribbon', desc: 'react-box 内置：顶栏色带 + 嵌套条目' },
-  { key: 'inset', theme: 'inset', title: 'inset', desc: 'react-box 内置：白底容器 + 浅色内嵌条目' },
-  { key: 'halo', theme: 'halo', title: 'halo', desc: 'react-box 内置：光晕底 + 圆环媒体区' },
-  { key: 'split', theme: 'split', title: 'split', desc: 'react-box 内置：渐变底 + 双栏子卡结构' }
+  { key: 'ribbon', theme: BOX_THEME.ribbon, title: 'ribbon', desc: 'BOX_THEME：顶栏色带 + 嵌套条目' },
+  { key: 'inset', theme: BOX_THEME.inset, title: 'inset', desc: 'BOX_THEME：白底容器 + 浅色内嵌条目' },
+  { key: 'halo', theme: BOX_THEME.halo, title: 'halo', desc: 'BOX_THEME：光晕底 + 圆环媒体区' },
+  { key: 'split', theme: BOX_THEME.split, title: 'split', desc: 'BOX_THEME：渐变底 + 双栏子卡结构' }
 ];
+
 
 const SampleItems = () => (
   <>
@@ -2127,13 +2159,12 @@ const CardSystemExample = () => {
         <Card theme={CARD_THEME.tint} hover={false}>
           <Flex vertical gap={8}>
             <Title level={4} style={{ margin: 0 }}>
-              基于 @kne/react-box 的卡片系统
+              Card 卡片体系
             </Title>
             <Paragraph type="secondary" style={{ margin: 0 }}>
-              从 <Text code>@kne/system-layout</Text> 引入 <Text code>Card</Text> / <Text code>CARD_THEME</Text>
-              。玻璃系主题贴合 Layout 半透明背景；<Text code>banner</Text> / <Text code>panel</Text> / <Text code>section</Text> 为通用结构主题；
-              <Text code>ribbon</Text> / <Text code>inset</Text> / <Text code>halo</Text> / <Text code>split</Text> 为 react-box 内置外观，可直接
-              <Text code>theme=&quot;…&quot;</Text> 使用。
+              引入 <Text code>Card</Text> / <Text code>CARD_THEME</Text> / <Text code>BOX_THEME</Text>
+              即可使用；系统主题在包加载时已自动合并，日常无需调 <Text code>preset</Text>
+              。需要自定义时见下方「业务扩展」。
             </Paragraph>
             <Space wrap>
               {Object.entries(CARD_THEME).map(([name, value]) => (
@@ -2146,7 +2177,56 @@ const CardSystemExample = () => {
         </Card>
 
         <Title level={5} style={{ margin: 0 }}>
-          system-layout 注册主题（CARD_THEME）
+          业务扩展（preset / createCardTheme）
+        </Title>
+        <Paragraph type="secondary" style={{ margin: 0 }}>
+          日常零配置即可用系统主题。仅当要加大间距、等高铺满等再扩展；业务 <Text code>preset</Text> 同名字段会覆盖包内置。
+        </Paragraph>
+        <Row gutter={[12, 12]}>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.glass} title="系统 glass（对照）" description="未扩展，包内默认" hover={false}>
+              <Text type="secondary">theme={'{'}CARD_THEME.glass{'}'}</Text>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme="biz-glass-roomy" title="preset 扩展 · biz-glass-roomy" description="继承 glass，加大 padding / 标题字号" hover={false}>
+              <Flex vertical gap={6}>
+                <Text type="secondary">theme=&quot;biz-glass-roomy&quot;</Text>
+                <Text code style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>
+                  {&#96;preset({ card: { themes: {
+  'biz-glass-roomy': {
+    ...preset().card.themes[CARD_THEME.glass],
+    padding: 28,
+    titleFontSize: 18
+  }
+}}})&#96;}
+                </Text>
+              </Flex>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme={CARD_THEME.section} title="系统 section（对照）" extra={<Tag>对照</Tag>}>
+              <Text type="secondary">theme={'{'}CARD_THEME.section{'}'}</Text>
+            </Card>
+          </Col>
+          <Col xs={24} md={12}>
+            <Card theme="biz-section-fill" title="createCardTheme · biz-section-fill" extra={<Tag color="processing">扩展</Tag>}>
+              <Flex vertical gap={6} style={{ width: '100%', alignItems: 'center' }}>
+                <Text type="secondary">继承 section + 追加 css（min-height / content 居中）</Text>
+                <Text code style={{ fontSize: 12, whiteSpace: 'pre-wrap' }}>
+                  {&#96;createCardTheme({
+  name: 'biz-section-fill',
+  base: CARD_THEME.section,
+  css: '& { min-height: 160px; } …'
+})&#96;}
+                </Text>
+              </Flex>
+            </Card>
+          </Col>
+        </Row>
+
+        <Title level={5} style={{ margin: 0 }}>
+          系统主题（CARD_THEME）
         </Title>
         <Row gutter={[12, 12]}>
           {SYSTEM_THEMES.filter(item => item.key !== 'banner' && item.key !== 'panel' && item.key !== 'section').map(item => (
@@ -2226,8 +2306,9 @@ const CardSystemExample = () => {
         </Card>
 
         <Title level={5} style={{ margin: '8px 0 0' }}>
-          react-box 内置主题（字符串 theme）
+          外观主题（BOX_THEME）
         </Title>
+
         <Row gutter={[12, 12]}>
           {BUILTIN_THEMES.map(item => (
             <Col xs={24} md={12} key={item.key}>
@@ -2586,16 +2667,18 @@ import { themeToken } from '@kne/system-layout';
 
 #### Card / CARD_THEME（卡片体系）
 
-页面内容卡统一走 `@kne/react-box` 的 `Card`。本库在包加载时向 react-box `preset` 注册一套贴合 SystemLayout 的主题，并通过 `CARD_THEME` 导出主题名常量。业务侧：
+从 `@kne/system-layout` 引入 `Card`、`CARD_THEME`、`BOX_THEME` 及相关组件即可；加载时自动合并系统 card 主题，日常**无需**再调 `preset`。
 
-1. 从 `@kne/system-layout` 引入 `Card` / `CARD_THEME`（不要直接从 react-box 另起一套色板）
-2. 用 `theme={CARD_THEME.xxx}` 选主题；需要 react-box 内置外观时用字符串 `theme="ribbon"` 等
-3. **不要**在业务 SCSS 里再写卡片背景 / 边框 / 阴影来「对齐玻璃」——会和 Layout 质感分叉
+约定：
+
+1. `theme={CARD_THEME.xxx}` 或 `theme={BOX_THEME.halo}` 选主题
+2. **不要**在业务 SCSS 里再写卡片背景 / 边框 / 阴影来「对齐玻璃」
+3. 仅当需要**扩展/覆盖**主题时，再使用 `preset` / `createCardTheme`（业务配置优先级最高）
 
 完整视觉对照见示例 **「Card 卡片体系」**。
 
 ```jsx
-import { Card, CARD_THEME } from '@kne/system-layout';
+import { Card, CARD_THEME, PersonalCard, BOX_THEME } from '@kne/system-layout';
 import '@kne/system-layout/dist/index.css';
 
 <Card theme={CARD_THEME.glass} title="入职清单" extra="2/4">
@@ -2604,20 +2687,29 @@ import '@kne/system-layout/dist/index.css';
 <Card theme={CARD_THEME.section} title="任务" extra={<Filters />}>
   …
 </Card>
-<Card theme="halo" title="就绪度" prefix={<Icon />} footer={<Metrics />}>
+<Card theme={BOX_THEME.halo} title="就绪度" prefix={<Icon />} footer={<Metrics />}>
   …
 </Card>
+<PersonalCard … />
 ```
 
 ##### 体系分层
 
-| 层级 | 来源 | 说明 |
+| 层级 | 常量 | 说明 |
 |------|------|------|
-| 玻璃系 | 本库 `CARD_THEME` | `glass` / `solid` / `tint` / `accent`：liquid glass，融入 SystemLayout 半透明背景 |
-| 结构系 | 本库 `CARD_THEME` | `banner` / `panel` / `section`：固定结构或实心底，不走玻璃色板 |
-| 内置外观 | `@kne/react-box` | `ribbon` / `inset` / `halo` / `split`：字符串 `theme`，无需经 `CARD_THEME` |
+| 玻璃系 | `CARD_THEME` | `glass` / `solid` / `tint` / `accent`：liquid glass，融入 SystemLayout 半透明背景 |
+| 结构系 | `CARD_THEME` | `banner` / `panel` / `section`：固定结构或实心底，不走玻璃色板 |
+| 外观主题 | `BOX_THEME` | `ribbon` / `inset` / `halo` / `split` |
 
-##### 本库主题（CARD_THEME）
+##### 主题优先级（后写覆盖先写）
+
+1. 包内预置外观主题（`BOX_THEME`）
+2. **包加载时合并的系统主题**（`CARD_THEME`，业务零启动代码）
+3. **业务 `preset` / `createCardTheme`（最高）**
+
+同主题名、同字段以业务为准。
+
+##### CARD_THEME
 
 | 常量 | 值 | 类型 | 适用场景 |
 |------|------|------|------|
@@ -2631,14 +2723,14 @@ import '@kne/system-layout/dist/index.css';
 
 玻璃系绘制：半透明渐变底、斜向高光、白描边，并对背景做 `blur(20px) saturate(180%)`，与 Toolbar、胶囊导航一致。
 
-##### react-box 内置主题（字符串）
+##### BOX_THEME
 
-| `theme` | 说明 |
-|---------|------|
-| `ribbon` | 顶栏色带 + 嵌套条目（子 `Card` 作为条目） |
-| `inset` | 白底容器 + 浅色内嵌条目 |
-| `halo` | 光晕底 + 圆环媒体区 + 底栏指标（适合 `prefix` / `footer`） |
-| `split` | 渐变底 + 内容区双栏子卡 |
+| 常量 | `theme` | 说明 |
+|------|---------|------|
+| `BOX_THEME.ribbon` | `ribbon` | 顶栏色带 + 嵌套条目（子 `Card` 作为条目） |
+| `BOX_THEME.inset` | `inset` | 白底容器 + 浅色内嵌条目 |
+| `BOX_THEME.halo` | `halo` | 光晕底 + 圆环媒体区 + 底栏指标（适合 `prefix` / `footer`） |
+| `BOX_THEME.split` | `split` | 渐变底 + 内容区双栏子卡 |
 
 ##### 常用组合
 
@@ -2650,38 +2742,58 @@ import '@kne/system-layout/dist/index.css';
 | 带图标 CTA 横幅 | `CARD_THEME.banner` + `prefix` + `extra` |
 | 白底对照/缺口面板 | `CARD_THEME.panel` |
 | 带左侧强调条的分区（任务列表等） | `CARD_THEME.section`，工具区放 `extra` |
-| 能力/就绪度光晕卡 | `theme="halo"` |
-| 色带 + 条目列表 | `theme="ribbon"`，子节点用无 theme 的 `Card` |
+| 能力/就绪度光晕卡 | `BOX_THEME.halo` |
+| 色带 + 条目列表 | `BOX_THEME.ribbon`，子节点用无 theme 的 `Card` |
 
-##### 主色与属性
+##### Card 常用属性
 
-- 主色默认 `--sl-primary`（跟随宿主）；传 `color` 时按该色重算色板（如多色统计卡）
-- 其余 API（`title`、`subtitle`、`extra`、`description`、`footer`、`prefix`、`padding`、`radius`、`hover`、`colors`、嵌套子 `Card` 等）与 `@kne/react-box` 的 `Card` 一致
+| 属性 | 说明 |
+|------|------|
+| `theme` | 主题名：`CARD_THEME.*` / `BOX_THEME.*` 或自定义名 |
+| `color` | 主色；默认跟随 `--sl-primary`，传入则按该色重算色板 |
+| `title` / `subtitle` / `description` | 标题区文案 |
+| `prefix` / `extra` / `footer` | 前缀媒体、右侧操作、底栏 |
+| `padding` / `radius` / `hover` / `colors` | 结构与交互微调；可嵌套子 `Card` |
+
+##### 相关导出
+
+| 导出 | 说明 |
+|------|------|
+| `Card` / `CARD_THEME` / `BOX_THEME` | 卡片与主题常量（加载即合并系统主题） |
+| `createCardTheme` / `getCardTheme` / `listCardThemes` | 注册 / 读取 / 列举主题 |
+| `preset` / `globalParams` | 全局主题配置；业务扩展时调用，覆盖包内置 |
+| `createThemeColors` / `resolveCreateThemeColors` / `THEME_COLOR_KEYS` / `defaultColors` / `withColors` | 色板工具 |
+| `PersonalCard` | 人物卡 |
+| `GlassCard` / `ColorfulCard` / `HeaderCard` / `AuroraCard` / `StackCard` / `CardRibbon` | 预置样式卡片 |
+| `Result` / `SuccessResult` / `WarningResult` / `ErrorResult` / `InfoResult` | 结果态 |
+| `ResultCard` / `ResultCardSuccess` / `ResultCardWarning` / `ResultCardError` / `ResultCardInfo` | 结果卡片 |
+| `GlowEffect` / `Zsh` / `Jelly` | 视觉效果组件 |
 
 ##### 业务扩展主题（可选）
 
-若只需改结构（等高、footer 贴底等），**继承**本库主题再追加 `css`，不要重写玻璃色板：
+系统主题已自动生效。仅当要覆盖字段或注册新主题时：
 
 ```js
-import { CARD_THEME } from '@kne/system-layout';
-import { preset } from '@kne/react-box';
+import { preset, CARD_THEME, createCardTheme } from '@kne/system-layout';
 
-const glass = preset().card.themes[CARD_THEME.glass] || {};
 preset({
   card: {
     themes: {
-      myGlass: {
-        ...glass,
-        css: `${glass.css || ''} & { height: 100%; }`
-      }
+      [CARD_THEME.glass]: {
+        ...preset().card.themes[CARD_THEME.glass],
+        padding: 24
+      },
+      myBiz: { /* … */ }
     }
   }
 });
+
+createCardTheme({ name: 'frostTall', base: CARD_THEME.glass, css: '& { height: 100%; }' });
 ```
 
 ##### 注意
 
-- 引入本库样式：`import '@kne/system-layout/dist/index.css'`（内含 react-box 样式链路）
+- 引入本库样式：`import '@kne/system-layout/dist/index.css'`
 - 玻璃场景不要用默认不透明白卡硬盖；需要实心底时用 `panel` / `section`
 - `section` 的左侧竖条依赖标题节点与左 padding（24px）；无 `title` 时不会出现竖条
 - 筛选 Tag、Segmented、空状态等是**内容**，放 `extra` / `children`，不要写进主题 CSS
