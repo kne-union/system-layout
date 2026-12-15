@@ -8,10 +8,10 @@ import { useNavigate } from 'react-router-dom';
 import { useScrollElement, usePopupContainer, useResponsiveContext, RESPONSIVE_CONTAINER_CLASS } from '@kne/responsive-utils';
 import { useContext } from '../context';
 import style from './style.module.scss';
-import { Image } from '@kne/react-file';
 import FooterOpenIcon from './FooterOpenIcon';
 import MoreIcon from './MoreIcon';
 import useToggleBounce from '../useToggleBounce';
+import { resolveAvatarNode } from '../resolveMedia';
 
 const findFooterMount = anchor => {
   if (!anchor) {
@@ -277,7 +277,7 @@ const Page = ({ title, extra = null, back, buttonProps, children, toolbar = true
             setMenuOpen(true);
           }}
         >
-          <Image.Avatar id={userAvatar} src={userAvatar} shape="circle" size={34} alt="avatar" />
+          {resolveAvatarNode(userAvatar, { size: 34 })}
         </Button>
       </>
     );

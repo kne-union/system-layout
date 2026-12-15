@@ -8,6 +8,7 @@ export { default as themeToken } from './themeToken';
 export { default as BarChartIcon } from './Toolbar/BarChartIcon';
 export { default as FooterOpenIcon } from './Page/FooterOpenIcon';
 export { default as Card, CARD_THEME } from './Card';
+export { default as ModuleSwitcher, MenuHeaderStack } from './ModuleSwitcher';
 
 export {
   MOBILE_BREAKPOINT as mobileBreakpoint,

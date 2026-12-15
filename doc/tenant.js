@@ -30,7 +30,7 @@ const TenantDemoInner = createWithRemoteLoader({
             <SetGlobal globalKey="userInfo" value={{ tenantUserInfo, tenant }}>
               <Permissions request={['tenant']} type="error">
                 <SystemLayout
-                  logo={{ id: tenant?.logo, src: tenant?.logo }}
+                  logo={tenant?.logo || undefined}
                   userInfo={tenantUserInfo}
                   background="linear-gradient(180deg, #E8DCDF, #E1D1E3, #DED7EF, #D5E0F1)"
                   menu={{
