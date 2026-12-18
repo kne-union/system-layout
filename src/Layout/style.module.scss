@@ -1185,9 +1185,10 @@
 // 移动端规范：跟随 Layout 的移动端状态（与 15px 正文、large 控件同源），不按内容列宽度判断
 @mixin mobile-spec {
   :global {
-    // FormInfo 字段自带主题作用域，不吃 Layout 的 componentSize，移动端单独放大到 40px
+    // FormInfo 字段自带主题作用域，不吃 Layout 的 componentSize；移动端放大到 44px
+    // 命中区满足 WCAG 2.1 AA 触控目标（原 40px 偏小）
     .react-form .react-form__field-component:not(textarea):not(.ant-radio-group):not(.ant-checkbox-group):not(.ant-switch) {
-      min-height: 40px;
+      min-height: var(--sl-touch-min, 44px);
     }
 
     // SuperSelect 根节点默认 flex-start，被撑到 40px 后内容偏上

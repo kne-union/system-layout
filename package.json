@@ -1,6 +1,6 @@
 {
   "name": "@kne/system-layout",
-  "version": "0.2.22",
+  "version": "0.2.23",
   "description": "用于一个系统初始化布局",
   "syntax": {
     "esmodules": true
@@ -83,7 +83,7 @@
   "devDependencies": {
     "@kne/icon-build": "^0.1.7",
     "@kne/microbundle": "^0.15.5",
-    "@kne/modules-dev": "^2.1.16",
+    "@kne/modules-dev": "^2.4.20",
     "@kne/react-filter": "^1.0.11",
     "@kne/scroll-loader": "^0.1.14",
     "@kne/super-select": "^0.1.51",
@@ -94,8 +94,8 @@
     "husky": "^9.0.11",
     "npm-run-all": "^4.1.5",
     "prettier": "^3.2.5",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "dependencies": {
     "@kne/button-group": "^0.1.41",
@@ -104,7 +104,7 @@
     "@kne/react-box": "^0.1.13",
     "@kne/react-error-boundary": "^0.1.1",
     "@kne/react-icon": "^0.1.4",
-    "@kne/react-intl": "^0.1.9",
+    "@kne/react-intl": "^0.1.10",
     "@kne/responsive-utils": "^0.1.16",
     "classnames": "^2.5.1",
     "rc-virtual-list": "^3.19.2",

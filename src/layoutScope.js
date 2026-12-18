@@ -12,7 +12,10 @@ const SCOPE_VARS = [
   '--primary-color',
   '--primary-color-1',
   '--primary-color-2',
+  '--font-color',
   '--font-color-grey',
+  '--font-color-secondary',
+  '--font-color-placeholder',
   '--font-color-disabled'
 ];
 
