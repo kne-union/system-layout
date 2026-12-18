@@ -1391,6 +1391,17 @@
   overflow: hidden;
   transition: opacity 0.2s;
 
+  // components-core:Image 外层默认 min-height:32px，塞进 24px 槽会被 overflow 裁掉头顶
+  > :global([data-testid='components-core-image']),
+  > div {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    height: 24px;
+    line-height: 0;
+    overflow: hidden;
+  }
+
   // 加载失败的占位 svg 自带 200x200
   svg {
     width: 24px;
