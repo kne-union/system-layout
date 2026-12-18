@@ -1,18 +1,30 @@
 // system-layout 全局设计 Token
-// 说明：变量名统一使用 --sl- 前缀，默认值取自现有视觉稿；
-// 宿主可通过注入同名变量（或 --primary-color / --font-color 等旧变量）覆盖。
+// 说明：变量名统一使用 --sl- 前缀。
+// :root 只放「不依赖宿主的常量」与达标的兜底值；主题相关变量在
+// .kne-system-layout-scope 上重新解析，才能读到 components-core:Global
+// 挂在 body.container 上的 --primary-color / --font-color-*。
+// 原因：CSS 变量的 var() 在「声明所在元素」求值，写在 :root 上会读不到
+// body 的变量而永久取兜底值，宿主主题色与文字色都传不进来。
 :global {
   :root {
-    // 主色（宿主通常已注入 --primary-color 系列，这里提供兜底默认值）
-    --sl-primary: var(--primary-color, #3b82f6);
-    --sl-primary-1: var(--primary-color-1, #eff6ff);
-    --sl-primary-2: var(--primary-color-2, #dbeafe);
+    // 主色兜底：白字 5.17:1，满足 AA（原 #3b82f6 仅 3.68:1）
+    --sl-primary: #2563eb;
+    --sl-primary-1: #eff6ff;
+    --sl-primary-2: #dbeafe;
 
-    // 文本
+    // 文本兜底：次要文字 4b5563 在侧栏浅蓝底 4.75:1，占位文字 6b7280 白底 4.83:1
     --sl-text-1: var(--font-color, #1f2937);
-    --sl-text-2: var(--font-color-grey, #6b7280);
+    --sl-text-2: #4b5563;
+    --sl-text-placeholder: #6b7280;
     --sl-text-disabled: var(--font-color-disabled, #9ca3af);
     --sl-text-hover: #555;
+    --sl-danger: #dc2626;
+
+    // 触控与层级
+    --sl-touch-min: 44px;
+    --sl-z-overlay: 1000;
+    --sl-z-toolbar: 900;
+    --sl-focus-ring: 0 0 0 2px var(--sl-primary);
 
     // 玻璃拟态面板
     --sl-glass-bg: rgba(255, 255, 255, 0.4);
@@ -55,6 +67,19 @@
     // 过渡
     --sl-transition-fast: 0.2s ease;
     --sl-transition-normal: 0.3s ease;
+  }
+
+  // 主题链路修复：scope 元素能继承 body 上的 Global 变量，portal 边界由
+  // layoutScope.js 的 syncLayoutScope 同步上游变量后同样带这个 class。
+  // 缺省值保持 AA 达标，因此旧版 components-core（无语义 token）也不会回退到低对比度。
+  .kne-system-layout-scope {
+    --sl-primary: var(--primary-color, #2563eb);
+    --sl-primary-1: var(--primary-color-1, #eff6ff);
+    --sl-primary-2: var(--primary-color-2, #dbeafe);
+    --sl-text-1: var(--font-color, #1f2937);
+    --sl-text-2: var(--font-color-secondary, #4b5563);
+    --sl-text-placeholder: var(--font-color-placeholder, #6b7280);
+    --sl-text-disabled: var(--font-color-disabled, #9ca3af);
   }
 }
 

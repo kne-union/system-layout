@@ -20,7 +20,7 @@ export const globalInit = async () => {
   const componentsCoreRemote = {
     ...registry,
     remote: 'components-core',
-    defaultVersion: '0.6.14'
+    defaultVersion: '0.7.4'
   };
 
   remoteLoaderPreset({
@@ -30,12 +30,12 @@ export const globalInit = async () => {
       'components-iconfont': {
         ...registry,
         remote: 'components-iconfont',
-        defaultVersion: '0.2.1'
+        defaultVersion: '0.3.0'
       },
       'components-admin': {
         ...registry,
         remote: 'components-admin',
-        defaultVersion: '1.1.131'
+        defaultVersion: '1.1.146'
       },
       'system-layout':
         process.env.NODE_ENV === 'development'
