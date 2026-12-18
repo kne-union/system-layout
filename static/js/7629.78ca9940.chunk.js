@@ -1,2 +1,0 @@
-"use strict";(Array.isArray(globalThis.webpackChunk_system_layout_0_2_22)?globalThis.webpackChunk_system_layout_0_2_22:globalThis.webpackChunk_system_layout_0_2_22=[]).push([[10,7629],{810010(a,t,_){var o=_(385714);t.createRoot=o.createRoot,t.hydrateRoot=o.hydrateRoot}}]);
-//# sourceMappingURL=7629.78ca9940.chunk.js.map
