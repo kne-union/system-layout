@@ -307,7 +307,6 @@
       background: var(--sl-glass-bg-subtle) !important;
       box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
 
       .ant-segmented-item,
       .ant-segmented-thumb {
@@ -330,7 +329,6 @@
       border: 1px solid var(--sl-glass-border-strong);
       box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.06);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
 
       &:not(.ant-switch-checked) {
         background: var(--sl-glass-bg-faint) !important;
@@ -359,7 +357,6 @@
       background: var(--sl-glass-bg-faint);
       box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       transition:
         background var(--sl-transition-fast),
         border-color var(--sl-transition-fast),
@@ -546,7 +543,6 @@
         background: var(--sl-glass-bg-subtle) !important;
         box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
       }
 
       .ant-pagination-disabled .ant-pagination-item-link {
@@ -716,7 +712,6 @@
     border-radius: 0;
     border: 0;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     // 移动端不留菜单间距
     margin-left: 0;
     flex: 1;
@@ -796,7 +791,6 @@
         color: var(--sl-primary);
         font-weight: 500;
         backdrop-filter: blur(16px) saturate(1.35);
-        -webkit-backdrop-filter: blur(16px) saturate(1.35);
         border: none !important;
         box-shadow: var(--sl-btn-default-shadow);
         transition:
@@ -807,7 +801,6 @@
         &:hover:not(:disabled):not(.ant-btn-loading) {
           background: var(--sl-btn-default-bg-hover);
           backdrop-filter: blur(20px) saturate(1.45);
-          -webkit-backdrop-filter: blur(20px) saturate(1.45);
           transform: scale(1.03);
         }
 
@@ -944,7 +937,6 @@
     .ant-modal-mask {
       background: rgba(15, 23, 42, 0.2);
       backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
 
     .ant-modal-container {
@@ -956,7 +948,6 @@
         0 4px 16px 0 rgba(78, 96, 139, 0.1),
         inset 0 1px 1px 0 rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(30px) saturate(180%);
-      -webkit-backdrop-filter: blur(30px) saturate(180%);
       overflow: hidden;
 
       .modal-close {
@@ -1304,7 +1295,6 @@
       pointer-events: none;
       background: var(--sl-glass-border-light);
       backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
       transition: opacity 0.2s;
     }
 
@@ -1429,7 +1419,6 @@
   overflow: visible;
   border-radius: 8px;
   backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
 
   // 视觉保持 24px，用透明伪元素将命中区扩到 44px（触控目标最低标准）
   &::after {

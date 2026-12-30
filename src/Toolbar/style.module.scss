@@ -34,7 +34,6 @@ $toolbar-dock-gap: tokens.$bar-gap;
   box-shadow: var(--sl-shadow-float);
   background: var(--sl-glass-bg-faint);
   backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   padding: 5px 6px;
   box-sizing: border-box;
   transition:
@@ -49,7 +48,6 @@ $toolbar-dock-gap: tokens.$bar-gap;
     box-shadow: 0 0 14px 0 rgba(78, 96, 139, 0.16);
     background: rgba(249, 249, 249, 0.05);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   &.is-viewport,
@@ -123,7 +121,6 @@ $toolbar-dock-gap: tokens.$bar-gap;
     transform-origin: left bottom;
     padding: 8px;
     backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
     background: rgba(255, 255, 255, 0.1);
 
     .toolbar-item {
